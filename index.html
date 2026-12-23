@@ -1,0 +1,3321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#131720">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="RadixSheet — エンジニア向け高機能数式シート電卓（Android数式キーボード搭載）">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>RadixSheet — Engineer's Sheet Calculator</title>
+<style>
+  :root {
+    --bg: #0f131a;
+    --bg-elev: #171c26;
+    --bg-card: #1d2432;
+    --bg-hover: #252e40;
+    --border: #2a3345;
+    --border-active: #4f8cff;
+    --text: #e8eef7;
+    --text-dim: #8b98b0;
+    --text-muted: #5e6b82;
+    --accent: #4f8cff;
+    --accent-soft: rgba(79, 140, 255, 0.16);
+    --green: #3ddc97;
+    --amber: #f5b942;
+    --rose: #ff6b7a;
+    --purple: #b388ff;
+    --cyan: #4dd0e1;
+    --orange: #ff9e64;
+
+    /* Key colors */
+    --key-bg: #222a3a;
+    --key-bg-active: #344159;
+    --key-op-bg: #1e2a40;
+    --key-op-text: #8ab4ff;
+    --key-fn-bg: #25223a;
+    --key-fn-text: #c9a9ff;
+    --key-si-bg: #1c2e2b;
+    --key-si-text: #6ee7b7;
+    --key-act-bg: #3b7bff;
+    --key-act-text: #ffffff;
+    --key-del-bg: #3a2029;
+    --key-del-text: #ff8a96;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    --row-font-size: 15px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6fa;
+    --bg-elev: #ffffff;
+    --bg-card: #eef2f8;
+    --bg-hover: #e3e9f4;
+    --border: #d5dce8;
+    --border-active: #2563eb;
+    --text: #161d2b;
+    --text-dim: #54627a;
+    --text-muted: #8492a6;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --green: #0d9460;
+    --amber: #b45309;
+    --rose: #dc2626;
+    --purple: #7c3aed;
+    --cyan: #0284c7;
+    --orange: #c2410c;
+
+    --key-bg: #ffffff;
+    --key-bg-active: #dbe4f3;
+    --key-op-bg: #e8f0fe;
+    --key-op-text: #1d4ed8;
+    --key-fn-bg: #f3e8ff;
+    --key-fn-text: #6d28d9;
+    --key-si-bg: #e6f7f1;
+    --key-si-text: #047857;
+    --key-act-bg: #2563eb;
+    --key-act-text: #ffffff;
+    --key-del-bg: #fee2e2;
+    --key-del-text: #b91c1c;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    min-height: 48px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #2b6cb0, #38b2ac);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(56, 178, 172, 0.3);
+  }
+
+  .brand-title {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .pwa-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .icon-btn:hover { background: var(--bg-hover); }
+  .icon-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .icon-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* Radix & Sheet bar */
+  .subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .subbar::-webkit-scrollbar { display: none; }
+
+  .radix-group {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .radix-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.12s, color 0.12s;
+  }
+  .radix-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .sheet-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .sheet-select {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    max-width: 140px;
+  }
+
+  /* Value Inspector Strip */
+  .inspector-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+  .inspector-bar::-webkit-scrollbar { display: none; }
+
+  .insp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    flex-shrink: 0;
+  }
+  .insp-chip:active { background: var(--bg-hover); }
+  .insp-label {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .insp-val { color: var(--text); }
+  .insp-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(255,255,255,0.25);
+    display: inline-block;
+  }
+
+  /* Main Sheet Area */
+  .sheet-container {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px 0 16px;
+    background: var(--bg);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .calc-row {
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid rgba(128, 145, 175, 0.1);
+    transition: background 0.1s;
+    position: relative;
+  }
+
+  .calc-row.active {
+    background: var(--bg-elev);
+    box-shadow: inset 3px 0 0 var(--border-active);
+  }
+
+  .calc-row-main {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding: 6px 12px;
+    min-height: 40px;
+  }
+
+  .row-num {
+    width: 22px;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    user-select: none;
+  }
+
+  .expr-wrap {
+    flex: 1 1 55%;
+    min-width: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: var(--row-font-size);
+    line-height: 1.45;
+  }
+
+  .expr-highlight {
+    width: 100%;
+    padding: 4px 2px;
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: clip;
+    pointer-events: none;
+    min-height: 24px;
+  }
+
+  .expr-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 4px 2px;
+    margin: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--row-font-size);
+    line-height: 1.45;
+    white-space: pre;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .expr-input::-webkit-scrollbar { display: none; }
+  .expr-input::placeholder { color: var(--text-muted); opacity: 0.6; }
+
+  /* Syntax tokens */
+  .tok-num { color: var(--amber); }
+  .tok-hex { color: var(--orange); }
+  .tok-bin { color: var(--cyan); }
+  .tok-si  { color: var(--green); }
+  .tok-op  { color: var(--accent); font-weight: 600; }
+  .tok-fn  { color: var(--purple); }
+  .tok-kw  { color: var(--rose); font-weight: 700; }
+  .tok-str { color: #86efac; }
+  .tok-col { color: var(--text); text-decoration: underline; }
+  .tok-var { color: var(--text); }
+  .tok-punc { color: var(--text-dim); }
+
+  .result-wrap {
+    flex: 0 1 42%;
+    min-width: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: var(--row-font-size);
+    text-align: right;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .result-eq {
+    color: var(--text-muted);
+    font-size: 12px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .result-val {
+    color: var(--green);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .result-val.is-err {
+    color: var(--rose);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .result-val.is-fn {
+    color: var(--purple);
+    font-size: 12.5px;
+  }
+
+  .row-actions {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .calc-row.active .row-actions,
+  .calc-row:hover .row-actions {
+    display: flex;
+  }
+
+  .row-mini-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-dim);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .row-mini-btn:hover { color: var(--text); background: var(--bg-hover); }
+  .row-mini-btn.del:hover { color: var(--rose); border-color: var(--rose); }
+
+  /* Inline Plot Container */
+  .plot-box {
+    margin: 4px 12px 10px 36px;
+    padding: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .plot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .plot-svg {
+    width: 100%;
+    height: 150px;
+    display: block;
+    background: var(--bg);
+    border-radius: 6px;
+  }
+
+
+  /* Android Math Keyboard Dock */
+  .kbd-dock {
+    flex-shrink: 0;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    padding-bottom: var(--safe-bottom);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  .kbd-dock.collapsed { display: none; }
+
+  /* Utility / Autocomplete Strip */
+  .kbd-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-height: 36px;
+  }
+  .kbd-strip::-webkit-scrollbar { display: none; }
+
+  .strip-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .strip-btn:active { background: var(--key-bg-active); transform: scale(0.96); }
+  .strip-btn.ac-chip {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .strip-btn.os-toggle {
+    margin-left: auto;
+    background: var(--key-fn-bg);
+    color: var(--key-fn-text);
+    border-color: transparent;
+  }
+
+  /* Keyboard Layer Tabs */
+  .kbd-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 2px;
+    gap: 4px;
+  }
+
+  .kbd-tab-list {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .kbd-tab {
+    flex: 1;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .kbd-tab.active {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--accent);
+  }
+
+  .kbd-hide-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Key Grids */
+  .kbd-grid {
+    display: grid;
+    gap: 5px;
+    padding: 6px 8px 8px;
+  }
+  .kbd-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .kbd-grid.cols-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .kbd-grid.cols-10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+
+  .kbtn {
+    height: 42px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--key-bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.06s, background 0.08s;
+    padding: 2px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .kbtn:active {
+    background: var(--key-bg-active);
+    transform: scale(0.95);
+  }
+  .kbtn .sub {
+    font-size: 9px;
+    font-weight: 500;
+    opacity: 0.65;
+    margin-top: 1px;
+  }
+  .kbtn.op { background: var(--key-op-bg); color: var(--key-op-text); }
+  .kbtn.fn { background: var(--key-fn-bg); color: var(--key-fn-text); font-size: 12.5px; }
+  .kbtn.si { background: var(--key-si-bg); color: var(--key-si-text); font-size: 13px; height: 34px; }
+  .kbtn.act { background: var(--key-act-bg); color: var(--key-act-text); font-weight: 700; }
+  .kbtn.del { background: var(--key-del-bg); color: var(--key-del-text); }
+  .kbtn.sm { font-size: 12px; height: 38px; }
+  .kbtn.span-2 { grid-column: span 2; }
+  .kbtn.span-3 { grid-column: span 3; }
+
+  .si-row {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 8px 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 1000;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 900;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 82dvh;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .modal-body {
+    padding: 14px 16px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-item:last-child { border-bottom: none; }
+  .setting-desc { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+
+  .switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.16s;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.16s;
+  }
+  .switch input:checked + .slider { background: var(--accent); }
+  .switch input:checked + .slider:before { transform: translateX(18px); }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ref-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .ref-card h4 {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    color: var(--accent);
+  }
+  .ref-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    background: var(--bg);
+    padding: 6px 8px;
+    border-radius: 6px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    margin: 4px 0 0;
+  }
+
+  .try-chip {
+    display: inline-block;
+    margin: 3px 4px 0 0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    border: none;
+  }
+
+  /* Responsive polish for wider desktop screens */
+  @media (min-width: 768px) {
+    .kbd-dock-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .sheet-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .kbtn { height: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="3" width="16" height="18" rx="3"/>
+          <line x1="8" y1="8" x2="16" y2="8"/>
+          <line x1="8" y1="13" x2="10" y2="13"/>
+          <line x1="14" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="16" y2="17"/>
+        </svg>
+      </div>
+      <span class="brand-title">RadixSheet</span>
+      <span class="pwa-badge" id="pwaBadge">PWA</span>
+    </div>
+
+    <div class="topbar-controls">
+      <button type="button" class="icon-btn" id="btnInstallPwa" style="display:none;" title="PWAとしてインストール">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span>Install</span>
+      </button>
+      <button type="button" class="icon-btn active" id="btnToggleKbd" title="Android数式キーボード表示切替">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h8"/></svg>
+        <span>数式KB</span>
+      </button>
+      <button type="button" class="icon-btn" id="btnHelp" title="構文・関数リファレンス (F1)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnSettings" title="設定">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Radix & Sheet Toolbar -->
+  <div class="subbar">
+    <div class="radix-group" role="group" aria-label="表示基数モード">
+      <button type="button" class="radix-btn active" data-radix="auto" title="Auto (F8)">Auto</button>
+      <button type="button" class="radix-btn" data-radix="dec" title="Decimal (F9)">Dec</button>
+      <button type="button" class="radix-btn" data-radix="hex" title="Hexadecimal (F10)">Hex</button>
+      <button type="button" class="radix-btn" data-radix="bin" title="Binary (F11)">Bin</button>
+      <button type="button" class="radix-btn" data-radix="si" title="SI Prefix (F12)">SI</button>
+    </div>
+
+    <div class="sheet-controls">
+      <select id="sheetSelect" class="sheet-select" aria-label="シート選択"></select>
+      <button type="button" class="icon-btn" id="btnNewSheet" title="新規シート">+</button>
+      <button type="button" class="icon-btn" id="btnCopyAll" title="全式と結果をコピー (Ctrl+Shift+C)">コピー</button>
+      <button type="button" class="icon-btn" id="btnClearSheet" title="シートをクリア">クリア</button>
+    </div>
+  </div>
+
+  <!-- Live Multi-Radix / Color Inspector -->
+  <div class="inspector-bar" id="inspectorBar" aria-live="polite"></div>
+
+  <!-- Formula Sheet -->
+  <main class="sheet-container" id="sheetContainer">
+    <div class="sheet-inner" id="sheetRows"></div>
+  </main>
+
+  <!-- Android Math Expression Keyboard -->
+  <section class="kbd-dock" id="kbdDock" aria-label="Android用数式キーボード">
+    <div class="kbd-dock-inner">
+      <!-- Autocomplete / Utility Strip -->
+      <div class="kbd-strip" id="kbdStrip"></div>
+
+      <!-- Layer Switcher -->
+      <div class="kbd-tabs">
+        <div class="kbd-tab-list" role="tablist">
+          <button type="button" class="kbd-tab active" data-tab="num" role="tab">123 / SI</button>
+          <button type="button" class="kbd-tab" data-tab="hex" role="tab">HEX / BIT</button>
+          <button type="button" class="kbd-tab" data-tab="fn" role="tab">f(x) / 論理</button>
+          <button type="button" class="kbd-tab" data-tab="abc" role="tab">abc</button>
+        </div>
+        <button type="button" class="kbd-hide-btn" id="btnHideKbd" title="キーボードを隠す">▼</button>
+      </div>
+
+      <!-- Active Keyboard Layer Grid -->
+      <div id="kbdBody"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <span id="settingsTitle">設定</span>
+      <button type="button" class="icon-btn" data-close-modal="settingsModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-item">
+        <div>
+          <strong>Android数式キーボード優先 (OS IME抑制)</strong>
+          <div class="setting-desc">ONにすると入力欄タップ時にOSキーボードを出さず、内蔵の数式キーボードで入力します（ツールバーの「OS」ボタンでいつでも切替可）</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="setCustomIme" checked><span class="slider"></span></label>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>演算子先頭で ans を自動挿入</strong>
+          <div class="setting-desc">空行で + - * / ^ などを入力すると自動で ans を補完します</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="setAutoAns" checked><span class="slider"></span></label>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>RPN (逆ポーランド記法) 結合</strong>
+          <div class="setting-desc">演算子のみの行で確定すると、直前の2行を自動結合します（ans自動挿入OFF推奨）</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="setRpnMode"><span class="slider"></span></label>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>キータッチ振動 (Haptic)</strong>
+          <div class="setting-desc">Android端末で数式キーを押したときに軽い振動フィードバックを返します</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="setHaptic" checked><span class="slider"></span></label>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>ライトテーマ</strong>
+          <div class="setting-desc">ダークテーマとライトテーマを切り替えます</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="setLightTheme"><span class="slider"></span></label>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>シートのエクスポート (.txt)</strong>
+          <div class="setting-desc">現在のシートの数式と結果をテキストファイルとしてダウンロードします</div>
+        </div>
+        <button type="button" class="icon-btn" id="btnExportTxt">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help / Reference Modal -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head">
+      <span id="helpTitle">RadixSheet 構文・関数ガイド</span>
+      <button type="button" class="icon-btn" data-close-modal="helpModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="ref-grid">
+        <div class="ref-card">
+          <h4>数値リテラル・接頭辞・色</h4>
+          <div class="ref-code">0x7b, 0b1111011, 0173, 123k, 456u, 128ki, 16Mi, 2$3, 'A', #3ddc97</div>
+          <div>
+            <button type="button" class="try-chip" data-try="0x1234 + 0b1010">0x1234 + 0b1010</button>
+            <button type="button" class="try-chip" data-try="10k * 4.7u">10k * 4.7u</button>
+            <button type="button" class="try-chip" data-try="16Mi / 4ki">16Mi / 4ki</button>
+          </div>
+        </div>
+        <div class="ref-card">
+          <h4>演算子・ビット演算・Verilog部分選択</h4>
+          <div class="ref-code">// (整数除算), ^ (べき乗), +| (XOR), &amp; | ~ &lt;&lt; &gt;&gt; &lt;&lt;&lt; &gt;&gt;&gt;
+x = 0x1234 → x[11:4] (= 0x23), x[11:4] = 0xab (= 0x1ab4)
+開き括弧省略: 1+2)*3 (= 9)</div>
+          <div>
+            <button type="button" class="try-chip" data-try="0x1234[11:4]">0x1234[11:4]</button>
+            <button type="button" class="try-chip" data-try="0b1010 +| 0b1100">0b1010 +| 0b1100</button>
+            <button type="button" class="try-chip" data-try="1+2)*3">1+2)*3</button>
+          </div>
+        </div>
+        <div class="ref-card">
+          <h4>変数・複数代入・ユーザー関数・ラムダ</h4>
+          <div class="ref-code">[a, b, c] = [10, 20, 30]
+def f(x) = x^2 - 2
+g = (a, b) => sqrt(a^2 + b^2)</div>
+          <div>
+            <button type="button" class="try-chip" data-try="def f(x) = x^2 - 2">def f(x) = x^2 - 2</button>
+            <button type="button" class="try-chip" data-try="solve(x => x^2 - 2)">solve(x =&gt; x^2 - 2)</button>
+          </div>
+        </div>
+        <div class="ref-card">
+          <h4>配列・範囲演算子・ベクトル化・グラフ描画</h4>
+          <div class="ref-code">1..5 → [1,2,3,4],  1..=5 → [1,2,3,4,5]
+[1,2,3] * 4,  prime(0..5),  plot(x => sin(x)/x)</div>
+          <div>
+            <button type="button" class="try-chip" data-try="prime(0..6)">prime(0..6)</button>
+            <button type="button" class="try-chip" data-try="plot(x => sin(x) * cos(x/2))">plot(x =&gt; sin(x) * cos(x/2))</button>
+          </div>
+        </div>
+        <div class="ref-card">
+          <h4>主な組み込み関数</h4>
+          <div class="ref-code">変換: dec, hex, bin, oct, si, kibi, char, str, rat, real
+数学: abs, mag, sign, sqrt, pow, exp, log, log2, log10, clog2, sin, cos, tan, atan2, ceil, floor, round, trunc
+配列: len, range, rangeInclusive, map, filter, aggregate, sort, reverseArray, unique, sum, ave, geoMean, harMean, invSum, min, max
+ビット/数論/E系列: count1, reverseBits, swap2, swap4, toGray, fromGray, gcd, lcm, isPrime, prime, primeFact, esRound, esCeil, esFloor
+色/エンコード: rgb, rgb2hsv, hsv2rgb, rgb2hsl, hsl2rgb, rgbTo565, base64Enc, base64Dec, urlEnc, urlDec
+方程式/グラフ: solve(fn), solve(fn, x0), solve(fn, min, max), plot(fn)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. PWA Manifest & Service Worker Bootstrap (Offline-ready & Installable)
+   * ========================================================================= */
+  (function setupPWA() {
+    try {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2b6cb0"/><stop offset="100%" stop-color="#38b2ac"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><rect x="112" y="88" width="288" height="336" rx="36" fill="none" stroke="#fff" stroke-width="28"/><line x1="168" y1="168" x2="344" y2="168" stroke="#fff" stroke-width="28" stroke-linecap="round"/><circle cx="192" cy="256" r="20" fill="#fff"/><circle cx="256" cy="256" r="20" fill="#fff"/><circle cx="320" cy="256" r="20" fill="#fff"/><line x1="168" y1="340" x2="344" y2="340" stroke="#fff" stroke-width="28" stroke-linecap="round"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const manifest = {
+        name: 'RadixSheet — Engineer Calculator',
+        short_name: 'RadixSheet',
+        description: 'エンジニア向け高機能数式シート電卓（Android数式キーボード搭載）',
+        start_url: './',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#0f131a',
+        theme_color: '#131720',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      if (location.protocol !== 'https:' && location.protocol !== 'http:') {
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+      }
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    } catch (_) {}
+
+    let deferredPrompt = null;
+    const btnInstall = document.getElementById('btnInstallPwa');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (btnInstall) btnInstall.style.display = 'inline-flex';
+    });
+    if (btnInstall) {
+      btnInstall.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        try { await deferredPrompt.userChoice; } catch (_) {}
+        deferredPrompt = null;
+        btnInstall.style.display = 'none';
+      });
+    }
+  })();
+
+  /* =========================================================================
+   * 2. RadixSheet Value System & Formatting
+   * ========================================================================= */
+  const SI_PREFIXES = {
+    'T': 1e12, 'G': 1e9, 'M': 1e6, 'k': 1e3,
+    'm': 1e-3, 'u': 1e-6, 'μ': 1e-6, 'n': 1e-9, 'p': 1e-12, 'f': 1e-15
+  };
+  const BIN_PREFIXES = {
+    'ki': 1024, 'Mi': 1024 ** 2, 'Gi': 1024 ** 3, 'Ti': 1024 ** 4, 'Pi': 1024 ** 5
+  };
+
+  function isVal(v) { return v && typeof v === 'object' && v.__rsval === true; }
+  function mkNum(value, fmt = 'dec') { return { __rsval: true, kind: 'num', value: Number(value), fmt }; }
+  function mkColor(rgb) { return { __rsval: true, kind: 'color', value: (Number(rgb) >>> 0) & 0xFFFFFF, fmt: 'color' }; }
+  function mkChar(code) { return { __rsval: true, kind: 'char', value: Number(code), fmt: 'char' }; }
+  function mkBool(b) { return { __rsval: true, kind: 'bool', value: Boolean(b), fmt: 'bool' }; }
+  function mkStr(s) { return { __rsval: true, kind: 'str', value: String(s), fmt: 'str' }; }
+  function mkArr(items) { return { __rsval: true, kind: 'arr', value: items, fmt: 'arr' }; }
+  function mkFn(params, invoke, label) { return { __rsval: true, kind: 'fn', params, invoke, label: label || 'fn' }; }
+  function mkPlot(points, minX, maxX, minY, maxY, label) {
+    return { __rsval: true, kind: 'plot', points, minX, maxX, minY, maxY, label };
+  }
+
+  function toNum(v) {
+    if (isVal(v)) {
+      if (v.kind === 'num' || v.kind === 'color' || v.kind === 'char') return v.value;
+      if (v.kind === 'bool') return v.value ? 1 : 0;
+      throw new Error('数値が必要です');
+    }
+    if (typeof v === 'number') return v;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    throw new Error('数値が必要です');
+  }
+
+  function toBool(v) {
+    if (isVal(v)) {
+      if (v.kind === 'bool') return v.value;
+      if (v.kind === 'num' || v.kind === 'color' || v.kind === 'char') return v.value !== 0;
+      if (v.kind === 'str') return v.value.length > 0;
+      if (v.kind === 'arr') return v.value.length > 0;
+      return true;
+    }
+    return Boolean(v);
+  }
+
+  function mergeFmt(a, b) {
+    const fa = isVal(a) ? a.fmt : 'dec';
+    const fb = isVal(b) ? b.fmt : 'dec';
+    const prio = { hex: 4, bin: 3, oct: 3, kibi: 2, si: 2, dec: 1 };
+    return (prio[fa] || 0) >= (prio[fb] || 0) ? fa : fb;
+  }
+
+  function formatSI(n) {
+    if (!Number.isFinite(n)) return String(n);
+    if (n === 0) return '0';
+    const abs = Math.abs(n);
+    const units = [
+      [1e12, 'T'], [1e9, 'G'], [1e6, 'M'], [1e3, 'k'],
+      [1, ''], [1e-3, 'm'], [1e-6, 'u'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f']
+    ];
+    for (const [scale, sym] of units) {
+      if (abs >= scale * 0.9999999) {
+        const val = n / scale;
+        return Number(val.toPrecision(7)).toString() + sym;
+      }
+    }
+    return n.toExponential(4);
+  }
+
+  function formatKibi(n) {
+    if (!Number.isFinite(n)) return String(n);
+    if (n === 0) return '0';
+    const abs = Math.abs(n);
+    const units = [[1024 ** 4, 'Ti'], [1024 ** 3, 'Gi'], [1024 ** 2, 'Mi'], [1024, 'ki'], [1, '']];
+    for (const [scale, sym] of units) {
+      if (abs >= scale) {
+        return Number((n / scale).toPrecision(7)).toString() + sym;
+      }
+    }
+    return formatDec(n);
+  }
+
+  function formatDec(n) {
+    if (!Number.isFinite(n)) return Number.isNaN(n) ? 'NaN' : (n > 0 ? 'Infinity' : '-Infinity');
+    if (Object.is(n, -0)) return '0';
+    if (Number.isInteger(n) && Math.abs(n) < 1e15) {
+      return n.toLocaleString('en-US');
+    }
+    const rounded = Number(n.toPrecision(12));
+    if (Math.abs(rounded) >= 1e12 || (Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-6)) {
+      return rounded.toExponential(6).replace(/\.?0+e/, 'e');
+    }
+    return String(rounded);
+  }
+
+  function formatHex(n) {
+    if (!Number.isFinite(n)) return String(n);
+    const i = Math.trunc(n);
+    if (i < 0) return '-0x' + Math.abs(i).toString(16).toUpperCase();
+    return '0x' + i.toString(16).toUpperCase();
+  }
+
+  function formatBin(n) {
+    if (!Number.isFinite(n)) return String(n);
+    const i = Math.trunc(n);
+    const sign = i < 0 ? '-' : '';
+    const bits = Math.abs(i).toString(2);
+    const grouped = bits.replace(/\B(?=(\d{4})+(?!\d))/g, '_');
+    return sign + '0b' + grouped;
+  }
+
+  function formatOct(n) {
+    if (!Number.isFinite(n)) return String(n);
+    const i = Math.trunc(n);
+    return (i < 0 ? '-' : '') + '0o' + Math.abs(i).toString(8);
+  }
+
+  function formatColor(rgb) {
+    return '#' + ((rgb >>> 0) & 0xFFFFFF).toString(16).padStart(6, '0').toLowerCase();
+  }
+
+  function formatValue(v, radixMode = 'auto') {
+    if (!isVal(v)) return String(v);
+    if (v.kind === 'bool') return v.value ? 'true' : 'false';
+    if (v.kind === 'str') return JSON.stringify(v.value);
+    if (v.kind === 'char') return `'${String.fromCharCode(v.value)}' (${v.value})`;
+    if (v.kind === 'color') return formatColor(v.value);
+    if (v.kind === 'fn') return `fn(${v.params.join(', ')})`;
+    if (v.kind === 'plot') return `plot(${v.label})`;
+    if (v.kind === 'arr') {
+      const items = v.value.slice(0, 24).map(el => formatValue(el, radixMode));
+      return '[' + items.join(', ') + (v.value.length > 24 ? `, …(${v.value.length})` : '') + ']';
+    }
+    const mode = radixMode === 'auto' ? (v.fmt || 'dec') : radixMode;
+    if (mode === 'hex') return formatHex(v.value);
+    if (mode === 'bin') return formatBin(v.value);
+    if (mode === 'oct') return formatOct(v.value);
+    if (mode === 'si') return formatSI(v.value);
+    if (mode === 'kibi') return formatKibi(v.value);
+    return formatDec(v.value);
+  }
+
+  /* =========================================================================
+   * 3. RadixSheet Lexer & Recursive Descent Parser + Evaluator
+   * ========================================================================= */
+  const MULTI_OPS = ['<<<', '>>>', '..=', '<<', '>>', '//', '+|', '==', '!=', '<=', '>=', '&&', '||', '=>', '..'];
+  const SINGLE_OPS = new Set(['+', '-', '*', '/', '%', '^', '$', '~', '&', '|', '!', '<', '>', '?', ':', '=', '(', ')', '[', ']', ',']);
+
+  function preprocessOmittedParens(src) {
+    let depth = 0;
+    let minDepth = 0;
+    let inStr = null;
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (inStr) {
+        if (ch === '\\') { i++; continue; }
+        if (ch === inStr) inStr = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { inStr = ch; continue; }
+      if (ch === '(') depth++;
+      else if (ch === ')') {
+        depth--;
+        if (depth < minDepth) minDepth = depth;
+      }
+    }
+    if (minDepth < 0) return '('.repeat(-minDepth) + src;
+    return src;
+  }
+
+  function tokenize(rawSrc) {
+    const src = preprocessOmittedParens(rawSrc);
+    const tokens = [];
+    let i = 0;
+    const len = src.length;
+
+    while (i < len) {
+      const ch = src[i];
+      if (/\s/.test(ch)) { i++; continue; }
+
+      // Web Color #RGB or #RRGGBB
+      if (ch === '#') {
+        const m6 = src.slice(i).match(/^#([0-9a-fA-F]{6})(?![0-9a-fA-F])/);
+        const m3 = !m6 && src.slice(i).match(/^#([0-9a-fA-F]{3})(?![0-9a-fA-F])/);
+        if (m6) {
+          tokens.push({ type: 'color', value: parseInt(m6[1], 16), raw: m6[0] });
+          i += 7;
+          continue;
+        }
+        if (m3) {
+          const r = m3[1][0], g = m3[1][1], b = m3[1][2];
+          tokens.push({ type: 'color', value: parseInt(r + r + g + g + b + b, 16), raw: m3[0] });
+          i += 4;
+          continue;
+        }
+      }
+
+      // String literal
+      if (ch === '"') {
+        let j = i + 1, out = '';
+        while (j < len && src[j] !== '"') {
+          if (src[j] === '\\' && j + 1 < len) {
+            const nxt = src[++j];
+            out += nxt === 'n' ? '\n' : nxt === 't' ? '\t' : nxt;
+          } else {
+            out += src[j];
+          }
+          j++;
+        }
+        if (j >= len) throw new Error('文字列が閉じられていません');
+        tokens.push({ type: 'str', value: out, raw: src.slice(i, j + 1) });
+        i = j + 1;
+        continue;
+      }
+
+      // Char literal 'A'
+      if (ch === "'") {
+        let j = i + 1, out = '';
+        while (j < len && src[j] !== "'") {
+          if (src[j] === '\\' && j + 1 < len) out += src[++j];
+          else out += src[j];
+          j++;
+        }
+        if (j >= len || out.length === 0) throw new Error('文字リテラルが不正です');
+        tokens.push({ type: 'char', value: out.charCodeAt(0), raw: src.slice(i, j + 1) });
+        i = j + 1;
+        continue;
+      }
+
+      // Numbers (Hex, Bin, Oct, Dec + SI/IEC prefixes)
+      if (/[0-9]/.test(ch) || (ch === '.' && i + 1 < len && /[0-9]/.test(src[i + 1]))) {
+        const rest = src.slice(i);
+        let m;
+        if ((m = rest.match(/^0[xX]([0-9a-fA-F_]+)/))) {
+          tokens.push({ type: 'num', value: parseInt(m[1].replace(/_/g, ''), 16), fmt: 'hex', raw: m[0] });
+          i += m[0].length;
+          continue;
+        }
+        if ((m = rest.match(/^0[bB]([01_]+)/))) {
+          tokens.push({ type: 'num', value: parseInt(m[1].replace(/_/g, ''), 2), fmt: 'bin', raw: m[0] });
+          i += m[0].length;
+          continue;
+        }
+        if ((m = rest.match(/^0[oO]([0-7_]+)/))) {
+          tokens.push({ type: 'num', value: parseInt(m[1].replace(/_/g, ''), 8), fmt: 'oct', raw: m[0] });
+          i += m[0].length;
+          continue;
+        }
+        if ((m = rest.match(/^0([0-7_]+)(?![0-9.eE])/))) {
+          tokens.push({ type: 'num', value: parseInt(m[1].replace(/_/g, ''), 8), fmt: 'oct', raw: m[0] });
+          i += m[0].length;
+          continue;
+        }
+        if ((m = rest.match(/^(?:\d[\d_]*(?:\.(?!\.)[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d+)?/))) {
+          let numVal = parseFloat(m[0].replace(/_/g, ''));
+          let fmt = 'dec';
+          let consumed = m[0].length;
+          const after = src.slice(i + consumed);
+          const binM = after.match(/^(ki|Mi|Gi|Ti|Pi)(?![a-zA-Z0-9_])/);
+          const siM = !binM && after.match(/^([TGMkmuμnpf])(?![a-zA-Z0-9_])/);
+          if (binM) {
+            numVal *= BIN_PREFIXES[binM[1]];
+            fmt = 'kibi';
+            consumed += binM[1].length;
+          } else if (siM) {
+            numVal *= SI_PREFIXES[siM[1]];
+            fmt = 'si';
+            consumed += siM[1].length;
+          }
+          tokens.push({ type: 'num', value: numVal, fmt, raw: src.slice(i, i + consumed) });
+          i += consumed;
+          continue;
+        }
+      }
+
+      // Multi-char operators
+      let matchedOp = null;
+      for (const op of MULTI_OPS) {
+        if (src.startsWith(op, i)) { matchedOp = op; break; }
+      }
+      if (matchedOp) {
+        tokens.push({ type: 'op', value: matchedOp, raw: matchedOp });
+        i += matchedOp.length;
+        continue;
+      }
+
+      // Single-char operators
+      if (SINGLE_OPS.has(ch)) {
+        tokens.push({ type: 'op', value: ch, raw: ch });
+        i++;
+        continue;
+      }
+
+      // Identifiers & keywords
+      if (/[a-zA-Z_]/.test(ch)) {
+        const m = src.slice(i).match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
+        const id = m[0];
+        if (id === 'true' || id === 'false') {
+          tokens.push({ type: 'bool', value: id === 'true', raw: id });
+        } else {
+          tokens.push({ type: 'id', value: id, raw: id });
+        }
+        i += id.length;
+        continue;
+      }
+
+      throw new Error(`未対応の文字: '${ch}'`);
+    }
+    return tokens;
+  }
+
+  /* =========================================================================
+   * 4. Built-in Constants & Functions (RadixSheet Core)
+   * ========================================================================= */
+  const BUILTIN_CONSTS = {
+    PI: mkNum(Math.PI),
+    E: mkNum(Math.E),
+    INT_MIN: mkNum(-2147483648),
+    INT_MAX: mkNum(2147483647),
+    UINT_MIN: mkNum(0),
+    UINT_MAX: mkNum(4294967295),
+    LONG_MIN: mkNum(-9223372036854775808),
+    LONG_MAX: mkNum(9223372036854775807),
+    ULONG_MIN: mkNum(0),
+    ULONG_MAX: mkNum(18446744073709551615)
+  };
+
+  function vectorize1(fn) {
+    return (args) => {
+      if (args.length < 1) throw new Error('引数が不足しています');
+      const a = args[0];
+      if (isVal(a) && a.kind === 'arr') {
+        return mkArr(a.value.map(el => fn(el)));
+      }
+      return fn(a);
+    };
+  }
+
+  function flattenNums(args) {
+    const out = [];
+    for (const a of args) {
+      if (isVal(a) && a.kind === 'arr') out.push(...flattenNums(a.value));
+      else out.push(toNum(a));
+    }
+    return out;
+  }
+
+  function gcd2(a, b) {
+    a = Math.abs(Math.trunc(a));
+    b = Math.abs(Math.trunc(b));
+    while (b !== 0) { const t = b; b = a % b; a = t; }
+    return a;
+  }
+
+  function isPrimeNum(n) {
+    n = Math.trunc(n);
+    if (n < 2) return false;
+    if (n === 2 || n === 3) return true;
+    if (n % 2 === 0 || n % 3 === 0) return false;
+    for (let i = 5; i * i <= n; i += 6) {
+      if (n % i === 0 || n % (i + 2) === 0) return false;
+    }
+    return true;
+  }
+
+  function nthPrime(idx) {
+    idx = Math.trunc(idx);
+    if (idx < 0 || idx > 5000) throw new Error('prime: 範囲外 (0..5000)');
+    let count = 0, cand = 2;
+    while (true) {
+      if (isPrimeNum(cand)) {
+        if (count === idx) return cand;
+        count++;
+      }
+      cand++;
+    }
+  }
+
+  function primeFactors(n) {
+    n = Math.trunc(Math.abs(n));
+    if (n < 2) return [];
+    const res = [];
+    let d = 2;
+    while (d * d <= n) {
+      while (n % d === 0) { res.push(mkNum(d)); n /= d; }
+      d += d === 2 ? 1 : 2;
+    }
+    if (n > 1) res.push(mkNum(n));
+    return res;
+  }
+
+  const E_SERIES_TABLES = {
+    3: [1.0, 2.2, 4.7],
+    6: [1.0, 1.5, 2.2, 3.3, 4.7, 6.8],
+    12: [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2],
+    24: [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1]
+  };
+  function getESeries(n) {
+    n = Math.trunc(n);
+    if (E_SERIES_TABLES[n]) return E_SERIES_TABLES[n];
+    const arr = [];
+    for (let i = 0; i < n; i++) arr.push(Math.round(Math.pow(10, i / n) * 100) / 100);
+    return arr;
+  }
+  function eSeriesSnap(seriesN, x, mode) {
+    if (x <= 0) return 0;
+    const exp = Math.floor(Math.log10(x));
+    const scale = Math.pow(10, exp);
+    const norm = x / scale;
+    const table = [...getESeries(seriesN), 10];
+    if (mode === 'ceil') {
+      for (const v of table) if (v >= norm - 1e-12) return v * scale;
+    } else if (mode === 'floor') {
+      for (let i = table.length - 1; i >= 0; i--) if (table[i] <= norm + 1e-12) return table[i] * scale;
+    } else {
+      let best = table[0], bestDiff = Infinity;
+      for (const v of table) {
+        const diff = Math.abs(Math.log(v / norm));
+        if (diff < bestDiff) { bestDiff = diff; best = v; }
+      }
+      return best * scale;
+    }
+    return x;
+  }
+
+  function newtonSolve(fnVal, seeds) {
+    if (!isVal(fnVal) || fnVal.kind !== 'fn') throw new Error('solve: 第1引数は関数が必要です');
+    const evalF = (x) => toNum(fnVal.invoke([mkNum(x)]));
+    const roots = [];
+    for (const s0 of seeds) {
+      let x = s0;
+      let converged = false;
+      for (let iter = 0; iter < 60; iter++) {
+        let fx;
+        try { fx = evalF(x); } catch (_) { break; }
+        if (!Number.isFinite(fx)) break;
+        if (Math.abs(fx) < 1e-10) { converged = true; break; }
+        const h = Math.max(1e-7, Math.abs(x) * 1e-6);
+        let fp, fm;
+        try { fp = evalF(x + h); fm = evalF(x - h); } catch (_) { break; }
+        const df = (fp - fm) / (2 * h);
+        if (!Number.isFinite(df) || Math.abs(df) < 1e-14) break;
+        const nextX = x - fx / df;
+        if (!Number.isFinite(nextX) || Math.abs(nextX) > 1e12) break;
+        if (Math.abs(nextX - x) < 1e-10) { x = nextX; converged = Math.abs(evalF(x)) < 1e-6; break; }
+        x = nextX;
+      }
+      if (converged && Number.isFinite(x)) {
+        const cleanX = Math.abs(x) < 1e-9 ? 0 : Number(x.toFixed(9));
+        if (!roots.some(r => Math.abs(r - cleanX) < 1e-4)) roots.push(cleanX);
+      }
+    }
+    roots.sort((a, b) => a - b);
+    if (roots.length === 0) throw new Error('解が見つかりませんでした');
+    if (roots.length === 1) return mkNum(roots[0]);
+    return mkArr(roots.map(r => mkNum(r)));
+  }
+
+  const BUILTIN_FUNCS = {
+    // Absolute / Sign
+    abs: vectorize1(v => mkNum(Math.abs(toNum(v)), v.fmt)),
+    sign: vectorize1(v => mkNum(Math.sign(toNum(v)))),
+    mag: (args) => {
+      const nums = flattenNums(args);
+      return mkNum(Math.sqrt(nums.reduce((s, x) => s + x * x, 0)));
+    },
+
+    // Exponential / Log
+    sqrt: vectorize1(v => mkNum(Math.sqrt(toNum(v)))),
+    exp: vectorize1(v => mkNum(Math.exp(toNum(v)))),
+    log: vectorize1(v => mkNum(Math.log(toNum(v)))),
+    log10: vectorize1(v => mkNum(Math.log10(toNum(v)))),
+    log2: vectorize1(v => mkNum(Math.log2(toNum(v)))),
+    clog2: vectorize1(v => mkNum(Math.ceil(Math.log2(toNum(v))))),
+    clog10: vectorize1(v => mkNum(Math.ceil(Math.log10(toNum(v))))),
+    pow: (args) => {
+      if (args.length < 2) throw new Error('pow(x, y)');
+      const y = toNum(args[1]);
+      if (isVal(args[0]) && args[0].kind === 'arr') {
+        return mkArr(args[0].value.map(el => mkNum(Math.pow(toNum(el), y))));
+      }
+      return mkNum(Math.pow(toNum(args[0]), y));
+    },
+
+    // Trig
+    sin: vectorize1(v => mkNum(Math.sin(toNum(v)))),
+    cos: vectorize1(v => mkNum(Math.cos(toNum(v)))),
+    tan: vectorize1(v => mkNum(Math.tan(toNum(v)))),
+    asin: vectorize1(v => mkNum(Math.asin(toNum(v)))),
+    acos: vectorize1(v => mkNum(Math.acos(toNum(v)))),
+    atan: vectorize1(v => mkNum(Math.atan(toNum(v)))),
+    atan2: (args) => mkNum(Math.atan2(toNum(args[0]), toNum(args[1]))),
+    sinh: vectorize1(v => mkNum(Math.sinh(toNum(v)))),
+    cosh: vectorize1(v => mkNum(Math.cosh(toNum(v)))),
+    tanh: vectorize1(v => mkNum(Math.tanh(toNum(v)))),
+
+    // Rounding
+    ceil: vectorize1(v => mkNum(Math.ceil(toNum(v)))),
+    floor: vectorize1(v => mkNum(Math.floor(toNum(v)))),
+    round: vectorize1(v => mkNum(Math.round(toNum(v)))),
+    trunc: vectorize1(v => mkNum(Math.trunc(toNum(v)))),
+
+    // Representation
+    dec: vectorize1(v => mkNum(toNum(v), 'dec')),
+    hex: vectorize1(v => mkNum(toNum(v), 'hex')),
+    bin: vectorize1(v => mkNum(toNum(v), 'bin')),
+    oct: vectorize1(v => mkNum(toNum(v), 'oct')),
+    si: vectorize1(v => mkNum(toNum(v), 'si')),
+    kibi: vectorize1(v => mkNum(toNum(v), 'kibi')),
+    char: vectorize1(v => mkChar(Math.trunc(toNum(v)))),
+    real: vectorize1(v => mkNum(toNum(v), 'dec')),
+    str: (args) => {
+      const a = args[0];
+      if (isVal(a) && a.kind === 'arr') {
+        return mkStr(a.value.map(el => String.fromCharCode(toNum(el))).join(''));
+      }
+      return mkStr(formatValue(a, 'auto'));
+    },
+    rat: (args) => {
+      const x = toNum(args[0]);
+      const maxD = args[1] ? Math.trunc(toNum(args[1])) : 10000;
+      let bestN = Math.round(x), bestD = 1, bestErr = Math.abs(x - bestN);
+      for (let d = 1; d <= Math.min(maxD, 10000); d++) {
+        const n = Math.round(x * d);
+        const err = Math.abs(x - n / d);
+        if (err < bestErr - 1e-12) { bestErr = err; bestN = n; bestD = d; if (err < 1e-12) break; }
+      }
+      return mkStr(`${bestN}$${bestD}`);
+    },
+
+    // Sum / Average / Min / Max
+    sum: (args) => mkNum(flattenNums(args).reduce((a, b) => a + b, 0)),
+    ave: (args) => { const n = flattenNums(args); return mkNum(n.length ? n.reduce((a, b) => a + b, 0) / n.length : 0); },
+    geoMean: (args) => { const n = flattenNums(args); return mkNum(Math.pow(n.reduce((a, b) => a * b, 1), 1 / n.length)); },
+    harMean: (args) => { const n = flattenNums(args); return mkNum(n.length / n.reduce((a, b) => a + 1 / b, 0)); },
+    invSum: (args) => { const n = flattenNums(args); return mkNum(1 / n.reduce((a, b) => a + 1 / b, 0)); },
+    min: (args) => mkNum(Math.min(...flattenNums(args))),
+    max: (args) => mkNum(Math.max(...flattenNums(args))),
+
+    // Array
+    len: (args) => {
+      const a = args[0];
+      if (isVal(a) && (a.kind === 'arr' || a.kind === 'str')) return mkNum(a.value.length);
+      throw new Error('len: 配列または文字列が必要です');
+    },
+    range: (args) => {
+      const start = toNum(args[0]), stop = toNum(args[1]), step = args[2] ? toNum(args[2]) : (start <= stop ? 1 : -1);
+      if (step === 0) throw new Error('stepは0以外に指定してください');
+      const out = [];
+      for (let x = start; step > 0 ? x < stop - 1e-12 : x > stop + 1e-12; x += step) {
+        out.push(mkNum(Number(x.toPrecision(12))));
+        if (out.length > 2000) break;
+      }
+      return mkArr(out);
+    },
+    rangeInclusive: (args) => {
+      const start = toNum(args[0]), stop = toNum(args[1]), step = args[2] ? toNum(args[2]) : (start <= stop ? 1 : -1);
+      if (step === 0) throw new Error('stepは0以外に指定してください');
+      const out = [];
+      for (let x = start; step > 0 ? x <= stop + 1e-12 : x >= stop - 1e-12; x += step) {
+        out.push(mkNum(Number(x.toPrecision(12))));
+        if (out.length > 2000) break;
+      }
+      return mkArr(out);
+    },
+    map: (args) => {
+      const arr = args[0], fn = args[1];
+      if (!isVal(arr) || arr.kind !== 'arr' || !isVal(fn) || fn.kind !== 'fn') throw new Error('map(array, func)');
+      return mkArr(arr.value.map(el => fn.invoke([el])));
+    },
+    filter: (args) => {
+      const arr = args[0], fn = args[1];
+      if (!isVal(arr) || arr.kind !== 'arr' || !isVal(fn) || fn.kind !== 'fn') throw new Error('filter(array, func)');
+      return mkArr(arr.value.filter(el => toBool(fn.invoke([el]))));
+    },
+    aggregate: (args) => {
+      const arr = args[0], fn = args[1];
+      if (!isVal(arr) || arr.kind !== 'arr' || !isVal(fn) || fn.kind !== 'fn') throw new Error('aggregate(array, func)');
+      return arr.value.reduce((acc, el) => fn.invoke([acc, el]));
+    },
+    sort: (args) => {
+      const arr = args[0];
+      if (!isVal(arr) || arr.kind !== 'arr') throw new Error('sort(array)');
+      const fn = args[1];
+      const copy = [...arr.value];
+      copy.sort((a, b) => fn && fn.kind === 'fn' ? toNum(fn.invoke([a])) - toNum(fn.invoke([b])) : toNum(a) - toNum(b));
+      return mkArr(copy);
+    },
+    reverseArray: (args) => mkArr([...args[0].value].reverse()),
+    unique: (args) => {
+      const arr = args[0].value, seen = new Set(), out = [];
+      for (const el of arr) {
+        const k = formatValue(el, 'dec');
+        if (!seen.has(k)) { seen.add(k); out.push(el); }
+      }
+      return mkArr(out);
+    },
+    concat: (args) => mkArr([...args[0].value, ...args[1].value]),
+    contains: (args) => mkBool(args[0].value.some(el => formatValue(el, 'dec') === formatValue(args[1], 'dec'))),
+    indexOf: (args) => mkNum(args[0].value.findIndex(el => formatValue(el, 'dec') === formatValue(args[1], 'dec'))),
+    all: (args) => {
+      const fn = args[1];
+      return mkBool(args[0].value.every(el => toBool(fn ? fn.invoke([el]) : el)));
+    },
+    any: (args) => {
+      const fn = args[1];
+      return mkBool(args[0].value.some(el => toBool(fn ? fn.invoke([el]) : el)));
+    },
+    count: (args) => {
+      const fn = args[1];
+      return mkNum(args[0].value.filter(el => toBool(fn ? fn.invoke([el]) : el)).length);
+    },
+
+    // Bit / Byte / Gray / Parity
+    count1: vectorize1(v => {
+      let n = toNum(v) >>> 0, c = 0;
+      while (n) { c += n & 1; n >>>= 1; }
+      return mkNum(c);
+    }),
+    reverseBits: (args) => {
+      const b = Math.trunc(toNum(args[0])), x = toNum(args[1]) >>> 0;
+      let r = 0;
+      for (let i = 0; i < b; i++) r = ((r << 1) | ((x >>> i) & 1)) >>> 0;
+      return mkNum(r, args[1].fmt || 'hex');
+    },
+    swap2: vectorize1(v => {
+      const x = toNum(v) & 0xFFFF;
+      return mkNum(((x & 0xFF) << 8) | ((x >>> 8) & 0xFF), v.fmt || 'hex');
+    }),
+    swap4: vectorize1(v => {
+      const x = toNum(v) >>> 0;
+      const r = (((x & 0xFF) << 24) | ((x & 0xFF00) << 8) | ((x >>> 8) & 0xFF00) | ((x >>> 24) & 0xFF)) >>> 0;
+      return mkNum(r, v.fmt || 'hex');
+    }),
+    swapNib: vectorize1(v => {
+      const x = toNum(v) & 0xFF;
+      return mkNum(((x & 0x0F) << 4) | ((x >>> 4) & 0x0F), v.fmt || 'hex');
+    }),
+    toGray: vectorize1(v => { const x = toNum(v) >>> 0; return mkNum((x ^ (x >>> 1)) >>> 0, v.fmt || 'bin'); }),
+    fromGray: vectorize1(v => {
+      let x = toNum(v) >>> 0, m = x;
+      while (m >>>= 1) x ^= m;
+      return mkNum(x >>> 0, v.fmt || 'bin');
+    }),
+    oddParity: vectorize1(v => {
+      let n = toNum(v) >>> 0, p = 1;
+      while (n) { p ^= (n & 1); n >>>= 1; }
+      return mkNum(p);
+    }),
+    xorReduce: vectorize1(v => {
+      let n = toNum(v) >>> 0, p = 0;
+      while (n) { p ^= (n & 1); n >>>= 1; }
+      return mkNum(p);
+    }),
+
+    // GCD / LCM / Primes / E-Series
+    gcd: (args) => mkNum(flattenNums(args).reduce((a, b) => gcd2(a, b))),
+    lcm: (args) => mkNum(flattenNums(args).reduce((a, b) => (a === 0 || b === 0) ? 0 : Math.abs(a * b) / gcd2(a, b))),
+    isPrime: vectorize1(v => mkBool(isPrimeNum(toNum(v)))),
+    prime: vectorize1(v => mkNum(nthPrime(toNum(v)))),
+    primeFact: vectorize1(v => mkArr(primeFactors(toNum(v)))),
+    esRound: (args) => mkNum(eSeriesSnap(toNum(args[0]), toNum(args[1]), 'round'), args[1].fmt || 'si'),
+    esCeil: (args) => mkNum(eSeriesSnap(toNum(args[0]), toNum(args[1]), 'ceil'), args[1].fmt || 'si'),
+    esFloor: (args) => mkNum(eSeriesSnap(toNum(args[0]), toNum(args[1]), 'floor'), args[1].fmt || 'si'),
+    esRatio: (args) => {
+      const target = toNum(args[1]);
+      const snapped = eSeriesSnap(toNum(args[0]), target, 'round');
+      return mkNum(target ? (snapped - target) / target : 0);
+    },
+
+    // Color
+    rgb: (args) => {
+      if (args.length === 1) return mkColor(toNum(args[0]));
+      const r = Math.max(0, Math.min(255, Math.round(toNum(args[0]))));
+      const g = Math.max(0, Math.min(255, Math.round(toNum(args[1]))));
+      const b = Math.max(0, Math.min(255, Math.round(toNum(args[2]))));
+      return mkColor((r << 16) | (g << 8) | b);
+    },
+    rgbTo565: vectorize1(v => {
+      const c = toNum(v) >>> 0;
+      const r = (c >>> 16) & 0xFF, g = (c >>> 8) & 0xFF, b = c & 0xFF;
+      return mkNum(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3), 'hex');
+    }),
+    rgbFrom565: vectorize1(v => {
+      const c = toNum(v) & 0xFFFF;
+      const r = ((c >> 11) & 0x1F) * 255 / 31;
+      const g = ((c >> 5) & 0x3F) * 255 / 63;
+      const b = (c & 0x1F) * 255 / 31;
+      return mkColor((Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b));
+    }),
+    rgb2hsl: vectorize1(v => {
+      const c = toNum(v) >>> 0;
+      const r = ((c >>> 16) & 0xFF) / 255, g = ((c >>> 8) & 0xFF) / 255, b = (c & 0xFF) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+      let h = 0, s = 0;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        h *= 60;
+      }
+      return mkArr([mkNum(Math.round(h)), mkNum(Number(s.toFixed(3))), mkNum(Number(l.toFixed(3)))]);
+    }),
+
+    // Encoding / String
+    base64Enc: (args) => mkStr(btoa(unescape(encodeURIComponent(args[0].value)))),
+    base64Dec: (args) => mkStr(decodeURIComponent(escape(atob(args[0].value)))),
+    urlEnc: (args) => mkStr(encodeURIComponent(args[0].value)),
+    urlDec: (args) => mkStr(decodeURIComponent(args[0].value)),
+    toUpper: (args) => mkStr(String(args[0].value).toUpperCase()),
+    toLower: (args) => mkStr(String(args[0].value).toLowerCase()),
+    trim: (args) => mkStr(String(args[0].value).trim()),
+    split: (args) => mkArr(String(args[1].value).split(String(args[0].value)).map(s => mkStr(s))),
+    join: (args) => mkStr(args[1].value.map(v => isVal(v) && v.kind === 'str' ? v.value : formatValue(v)).join(String(args[0].value))),
+    replace: (args) => mkStr(String(args[0].value).split(String(args[1].value)).join(String(args[2].value))),
+
+    // Date Time / Random / Assert
+    now: () => mkNum(Math.floor(Date.now() / 1000)),
+    toDays: vectorize1(v => mkNum(toNum(v) / 86400)),
+    toHours: vectorize1(v => mkNum(toNum(v) / 3600)),
+    toMinutes: vectorize1(v => mkNum(toNum(v) / 60)),
+    fromDays: vectorize1(v => mkNum(toNum(v) * 86400)),
+    fromHours: vectorize1(v => mkNum(toNum(v) * 3600)),
+    fromMinutes: vectorize1(v => mkNum(toNum(v) * 60)),
+    rand: (args) => {
+      if (args.length >= 2) {
+        const mn = toNum(args[0]), mx = toNum(args[1]);
+        return mkNum(mn + Math.random() * (mx - mn));
+      }
+      return mkNum(Math.random());
+    },
+    rand32: () => mkNum(Math.floor(Math.random() * 0x100000000), 'hex'),
+    assert: (args) => {
+      if (!toBool(args[0])) throw new Error('Assertion failed');
+      return mkBool(true);
+    },
+
+    // Solve (Newton-Raphson)
+    solve: (args) => {
+      const fn = args[0];
+      let seeds = [];
+      if (args.length === 1) {
+        for (let i = -20; i <= 20; i++) seeds.push(i * 0.5);
+        for (const m of [-100, -30, 30, 100]) seeds.push(m);
+      } else if (args.length === 2) {
+        if (isVal(args[1]) && args[1].kind === 'arr') seeds = args[1].value.map(toNum);
+        else seeds = [toNum(args[1])];
+      } else {
+        const mn = toNum(args[1]), mx = toNum(args[2]);
+        for (let i = 0; i <= 100; i++) seeds.push(mn + (mx - mn) * i / 100);
+      }
+      return newtonSolve(fn, seeds);
+    },
+
+    // Plot
+    plot: (args) => {
+      const fn = args[0];
+      if (!isVal(fn) || fn.kind !== 'fn') throw new Error('plot: 関数を指定してください (例: plot(sin))');
+      const minX = args[1] ? toNum(args[1]) : -10;
+      const maxX = args[2] ? toNum(args[2]) : 10;
+      const steps = 220;
+      const pts = [];
+      let minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i <= steps; i++) {
+        const x = minX + (maxX - minX) * (i / steps);
+        try {
+          const y = toNum(fn.invoke([mkNum(x)]));
+          if (Number.isFinite(y) && Math.abs(y) < 1e9) {
+            pts.push([x, y]);
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          } else {
+            pts.push(null);
+          }
+        } catch (_) {
+          pts.push(null);
+        }
+      }
+      if (!Number.isFinite(minY)) { minY = -1; maxY = 1; }
+      if (Math.abs(maxY - minY) < 1e-9) { minY -= 1; maxY += 1; }
+      return mkPlot(pts, minX, maxX, minY, maxY, fn.label || 'f(x)');
+    }
+  };
+
+  const ALL_SYMBOLS = [
+    ...Object.keys(BUILTIN_FUNCS),
+    ...Object.keys(BUILTIN_CONSTS),
+    'def', 'ans', 'true', 'false'
+  ].sort();
+
+  /* =========================================================================
+   * 5. Parser & Evaluator Engine
+   * ========================================================================= */
+  function applyBinaryOp(op, a, b) {
+    // Vectorization for arrays
+    if (isVal(a) && a.kind === 'arr' && isVal(b) && b.kind === 'arr') {
+      const n = Math.min(a.value.length, b.value.length);
+      const out = [];
+      for (let i = 0; i < n; i++) out.push(applyBinaryOp(op, a.value[i], b.value[i]));
+      return mkArr(out);
+    }
+    if (isVal(a) && a.kind === 'arr') return mkArr(a.value.map(el => applyBinaryOp(op, el, b)));
+    if (isVal(b) && b.kind === 'arr') return mkArr(b.value.map(el => applyBinaryOp(op, a, el)));
+
+    if (op === '+' && ((isVal(a) && a.kind === 'str') || (isVal(b) && b.kind === 'str'))) {
+      const sa = isVal(a) && a.kind === 'str' ? a.value : formatValue(a);
+      const sb = isVal(b) && b.kind === 'str' ? b.value : formatValue(b);
+      return mkStr(sa + sb);
+    }
+
+    const fmt = mergeFmt(a, b);
+    const na = toNum(a), nb = toNum(b);
+    switch (op) {
+      case '+': return mkNum(na + nb, fmt);
+      case '-': return mkNum(na - nb, fmt);
+      case '*': return mkNum(na * nb, fmt);
+      case '/': return mkNum(na / nb, fmt);
+      case '//': return mkNum(Math.trunc(na / nb), fmt);
+      case '%': return mkNum(na % nb, fmt);
+      case '$': return mkNum(na / nb, 'dec');
+      case '^': return mkNum(Math.pow(na, nb), fmt);
+      case '&': return mkNum((BigInt(Math.trunc(na)) & BigInt(Math.trunc(nb))), fmt === 'dec' ? 'hex' : fmt);
+      case '|': return mkNum((BigInt(Math.trunc(na)) | BigInt(Math.trunc(nb))), fmt === 'dec' ? 'hex' : fmt);
+      case '+|': return mkNum((BigInt(Math.trunc(na)) ^ BigInt(Math.trunc(nb))), fmt === 'dec' ? 'hex' : fmt);
+      case '<<':
+      case '<<<': return mkNum(Number(BigInt(Math.trunc(na)) << BigInt(Math.trunc(nb))), fmt === 'dec' ? 'hex' : fmt);
+      case '>>': return mkNum((na >>> nb), fmt === 'dec' ? 'hex' : fmt);
+      case '>>>': return mkNum((na >> nb), fmt === 'dec' ? 'hex' : fmt);
+      case '==': return mkBool(na === nb);
+      case '!=': return mkBool(na !== nb);
+      case '<': return mkBool(na < nb);
+      case '<=': return mkBool(na <= nb);
+      case '>': return mkBool(na > nb);
+      case '>=': return mkBool(na >= nb);
+      case '&&': return mkBool(toBool(a) && toBool(b));
+      case '||': return mkBool(toBool(a) || toBool(b));
+      default: throw new Error(`不明な演算子: ${op}`);
+    }
+  }
+
+  function applyUnaryOp(op, a) {
+    if (isVal(a) && a.kind === 'arr') return mkArr(a.value.map(el => applyUnaryOp(op, el)));
+    if (op === '+') return mkNum(+toNum(a), a.fmt);
+    if (op === '-') return mkNum(-toNum(a), a.fmt);
+    if (op === '~') return mkNum((~Math.trunc(toNum(a))) >>> 0, a.fmt === 'dec' ? 'hex' : a.fmt);
+    if (op === '!') return mkBool(!toBool(a));
+    throw new Error(`不明な単項演算子: ${op}`);
+  }
+
+  function evalLine(expr, env) {
+    const trimmed = expr.trim();
+    if (!trimmed) return null;
+    const tokens = tokenize(trimmed);
+    if (tokens.length === 0) return null;
+
+    let pos = 0;
+    const peek = (offset = 0) => tokens[pos + offset];
+    const consume = () => tokens[pos++];
+    const matchOp = (op) => {
+      const t = peek();
+      if (t && t.type === 'op' && t.value === op) { pos++; return true; }
+      return false;
+    };
+    const expectOp = (op) => {
+      if (!matchOp(op)) throw new Error(`'${op}' が必要です`);
+    };
+
+    // Parse AST so lambdas and def functions can be re-evaluated cleanly
+    function parseStatement() {
+      // def f(a, b) = expr
+      if (peek() && peek().type === 'id' && peek().value === 'def') {
+        consume();
+        const nameTok = consume();
+        if (!nameTok || nameTok.type !== 'id') throw new Error('関数名が必要です');
+        expectOp('(');
+        const params = [];
+        if (!matchOp(')')) {
+          do {
+            const p = consume();
+            if (!p || p.type !== 'id') throw new Error('引数名が必要です');
+            params.push(p.value);
+          } while (matchOp(','));
+          expectOp(')');
+        }
+        expectOp('=');
+        const body = parseExpr();
+        return { type: 'def', name: nameTok.value, params, body };
+      }
+
+      // Destructuring assignment: [a, b, c] = expr
+      if (peek() && peek().type === 'op' && peek().value === '[') {
+        const save = pos;
+        consume();
+        const names = [];
+        let ok = true;
+        if (!matchOp(']')) {
+          while (true) {
+            const t = consume();
+            if (!t || t.type !== 'id') { ok = false; break; }
+            names.push(t.value);
+            if (matchOp(']')) break;
+            if (!matchOp(',')) { ok = false; break; }
+          }
+        } else { ok = false; }
+        if (ok && matchOp('=')) {
+          return { type: 'destruct', names, value: parseExpr() };
+        }
+        pos = save;
+      }
+
+      return parseAssign();
+    }
+
+    function parseAssign() {
+      const left = parseLambda();
+      if (matchOp('=')) {
+        const right = parseAssign();
+        if (left.type === 'id') return { type: 'assign', name: left.name, value: right };
+        if (left.type === 'slice' && left.target.type === 'id') {
+          return { type: 'sliceAssign', name: left.target.name, hi: left.hi, lo: left.lo, value: right };
+        }
+        throw new Error('代入先が不正です');
+      }
+      return left;
+    }
+
+    function parseLambda() {
+      // Single param: x => expr
+      if (peek() && peek().type === 'id' && peek(1) && peek(1).type === 'op' && peek(1).value === '=>') {
+        const p = consume().value;
+        consume(); // =>
+        return { type: 'lambda', params: [p], body: parseExpr() };
+      }
+      // Multi param: (a, b) => expr
+      if (peek() && peek().type === 'op' && peek().value === '(') {
+        const save = pos;
+        consume();
+        const params = [];
+        let ok = true;
+        if (!matchOp(')')) {
+          while (true) {
+            const t = consume();
+            if (!t || t.type !== 'id') { ok = false; break; }
+            params.push(t.value);
+            if (matchOp(')')) break;
+            if (!matchOp(',')) { ok = false; break; }
+          }
+        }
+        if (ok && matchOp('=>')) {
+          return { type: 'lambda', params, body: parseExpr() };
+        }
+        pos = save;
+      }
+      return parseTernary();
+    }
+
+    function parseExpr() { return parseAssign(); }
+
+    function parseTernary() {
+      let node = parseOr();
+      if (matchOp('?')) {
+        const thenExpr = parseExpr();
+        expectOp(':');
+        const elseExpr = parseTernary();
+        return { type: 'ternary', cond: node, thenExpr, elseExpr };
+      }
+      return node;
+    }
+
+    function parseBinLeft(nextFn, ops) {
+      let node = nextFn();
+      while (peek() && peek().type === 'op' && ops.includes(peek().value)) {
+        const op = consume().value;
+        node = { type: 'bin', op, left: node, right: nextFn() };
+      }
+      return node;
+    }
+
+    const parseOr = () => parseBinLeft(parseAnd, ['||']);
+    const parseAnd = () => parseBinLeft(parseBitOr, ['&&']);
+    const parseBitOr = () => parseBinLeft(parseBitXor, ['|']);
+    const parseBitXor = () => parseBinLeft(parseBitAnd, ['+|']);
+    const parseBitAnd = () => parseBinLeft(parseEq, ['&']);
+    const parseEq = () => parseBinLeft(parseRel, ['==', '!=']);
+    const parseRel = () => parseBinLeft(parseRange, ['<', '<=', '>', '>=']);
+
+    function parseRange() {
+      let node = parseShift();
+      if (peek() && peek().type === 'op' && (peek().value === '..' || peek().value === '..=')) {
+        const op = consume().value;
+        return { type: 'range', inclusive: op === '..=', left: node, right: parseShift() };
+      }
+      return node;
+    }
+
+    const parseShift = () => parseBinLeft(parseAdd, ['<<', '>>', '<<<', '>>>']);
+    const parseAdd = () => parseBinLeft(parseMul, ['+', '-']);
+    const parseMul = () => parseBinLeft(parseUnary, ['*', '/', '//', '%']);
+
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && ['+', '-', '~', '!'].includes(peek().value)) {
+        const op = consume().value;
+        return { type: 'unary', op, arg: parseUnary() };
+      }
+      return parsePower();
+    }
+
+    function parsePower() {
+      let node = parseFraction();
+      if (matchOp('^')) {
+        return { type: 'bin', op: '^', left: node, right: parseUnary() };
+      }
+      return node;
+    }
+
+    const parseFraction = () => parseBinLeft(parsePostfix, ['$']);
+
+    function parsePostfix() {
+      let node = parsePrimary();
+      while (peek() && peek().type === 'op') {
+        if (matchOp('(')) {
+          const args = [];
+          if (!matchOp(')')) {
+            do { args.push(parseExpr()); } while (matchOp(','));
+            expectOp(')');
+          }
+          node = { type: 'call', callee: node, args };
+        } else if (matchOp('[')) {
+          const first = parseExpr();
+          let second = null;
+          if (matchOp(':')) second = parseExpr();
+          expectOp(']');
+          node = { type: 'slice', target: node, hi: first, lo: second };
+        } else {
+          break;
+        }
+      }
+      return node;
+    }
+
+    function parsePrimary() {
+      const t = peek();
+      if (!t) throw new Error('式が途中で終わっています');
+      if (t.type === 'num') { consume(); return { type: 'lit', val: mkNum(t.value, t.fmt) }; }
+      if (t.type === 'color') { consume(); return { type: 'lit', val: mkColor(t.value) }; }
+      if (t.type === 'char') { consume(); return { type: 'lit', val: mkChar(t.value) }; }
+      if (t.type === 'str') { consume(); return { type: 'lit', val: mkStr(t.value) }; }
+      if (t.type === 'bool') { consume(); return { type: 'lit', val: mkBool(t.value) }; }
+      if (t.type === 'id') { consume(); return { type: 'id', name: t.value }; }
+      if (matchOp('(')) {
+        const e = parseExpr();
+        expectOp(')');
+        return e;
+      }
+      if (matchOp('[')) {
+        const items = [];
+        if (!matchOp(']')) {
+          do { items.push(parseExpr()); } while (matchOp(','));
+          expectOp(']');
+        }
+        return { type: 'arr', items };
+      }
+      throw new Error(`予期しないトークン: ${t.raw}`);
+    }
+
+    const ast = parseStatement();
+    if (pos < tokens.length) throw new Error(`余分なトークン: ${tokens[pos].raw}`);
+
+    function evalAst(node, scope) {
+      switch (node.type) {
+        case 'lit': return node.val;
+        case 'arr': return mkArr(node.items.map(it => evalAst(it, scope)));
+        case 'id': {
+          if (Object.prototype.hasOwnProperty.call(scope, node.name)) return scope[node.name];
+          if (Object.prototype.hasOwnProperty.call(BUILTIN_CONSTS, node.name)) return BUILTIN_CONSTS[node.name];
+          if (Object.prototype.hasOwnProperty.call(BUILTIN_FUNCS, node.name)) {
+            return mkFn(['x'], (a) => BUILTIN_FUNCS[node.name](a), node.name);
+          }
+          throw new Error(`未定義の識別子: ${node.name}`);
+        }
+        case 'unary': return applyUnaryOp(node.op, evalAst(node.arg, scope));
+        case 'bin': return applyBinaryOp(node.op, evalAst(node.left, scope), evalAst(node.right, scope));
+        case 'ternary': return toBool(evalAst(node.cond, scope)) ? evalAst(node.thenExpr, scope) : evalAst(node.elseExpr, scope);
+        case 'range': {
+          const s = Math.trunc(toNum(evalAst(node.left, scope)));
+          const e = Math.trunc(toNum(evalAst(node.right, scope)));
+          const out = [];
+          const step = s <= e ? 1 : -1;
+          for (let x = s; node.inclusive ? (step > 0 ? x <= e : x >= e) : (step > 0 ? x < e : x > e); x += step) {
+            out.push(mkNum(x));
+            if (out.length > 2000) break;
+          }
+          return mkArr(out);
+        }
+        case 'lambda': {
+          const closure = { ...scope };
+          return mkFn(node.params, (callArgs) => {
+            const local = { ...closure };
+            node.params.forEach((p, idx) => { local[p] = callArgs[idx] ?? mkNum(0); });
+            return evalAst(node.body, local);
+          }, 'lambda');
+        }
+        case 'def': {
+          const fnVal = mkFn(node.params, (callArgs) => {
+            const local = { ...scope };
+            node.params.forEach((p, idx) => { local[p] = callArgs[idx] ?? mkNum(0); });
+            return evalAst(node.body, local);
+          }, node.name);
+          scope[node.name] = fnVal;
+          return fnVal;
+        }
+        case 'assign': {
+          const v = evalAst(node.value, scope);
+          scope[node.name] = v;
+          return v;
+        }
+        case 'destruct': {
+          const v = evalAst(node.value, scope);
+          if (!isVal(v) || v.kind !== 'arr') throw new Error('複数代入には配列が必要です');
+          node.names.forEach((nm, idx) => { scope[nm] = v.value[idx] ?? mkNum(0); });
+          return v;
+        }
+        case 'call': {
+          const fn = evalAst(node.callee, scope);
+          if (!isVal(fn) || fn.kind !== 'fn') throw new Error('関数として呼び出せません');
+          const args = node.args.map(a => evalAst(a, scope));
+          return fn.invoke(args);
+        }
+        case 'slice': {
+          const target = evalAst(node.target, scope);
+          const hi = Math.trunc(toNum(evalAst(node.hi, scope)));
+          const lo = node.lo !== null ? Math.trunc(toNum(evalAst(node.lo, scope))) : null;
+          if (isVal(target) && target.kind === 'arr') {
+            const n = target.value.length;
+            const normIdx = idx => idx < 0 ? n + idx : idx;
+            if (lo === null) {
+              const i = normIdx(hi);
+              if (i < 0 || i >= n) throw new Error('配列インデックス範囲外');
+              return target.value[i];
+            }
+            const a = normIdx(hi), b = normIdx(lo);
+            const start = Math.min(a, b), end = Math.max(a, b);
+            return mkArr(target.value.slice(Math.max(0, start), end + 1));
+          }
+          // Verilog-style integer bit/part selection: x[msb:lsb] or x[bit]
+          const val = BigInt(Math.trunc(toNum(target)));
+          const fmt = target.fmt === 'dec' ? 'hex' : target.fmt;
+          if (lo === null) {
+            return mkNum(Number((val >> BigInt(hi)) & 1n), 'bin');
+          }
+          const msb = Math.max(hi, lo), lsb = Math.min(hi, lo);
+          const mask = (1n << BigInt(msb - lsb + 1)) - 1n;
+          return mkNum(Number((val >> BigInt(lsb)) & mask), fmt);
+        }
+        case 'sliceAssign': {
+          const target = scope[node.name];
+          if (!target) throw new Error(`未定義の変数: ${node.name}`);
+          const hi = Math.trunc(toNum(evalAst(node.hi, scope)));
+          const lo = node.lo !== null ? Math.trunc(toNum(evalAst(node.lo, scope))) : null;
+          const rhs = evalAst(node.value, scope);
+          if (target.kind === 'arr') {
+            const copy = [...target.value];
+            const idx = hi < 0 ? copy.length + hi : hi;
+            copy[idx] = rhs;
+            const updated = mkArr(copy);
+            scope[node.name] = updated;
+            return updated;
+          }
+          // Verilog bit-slice assignment: x[11:4] = 0xab
+          const orig = BigInt(Math.trunc(toNum(target)));
+          const rval = BigInt(Math.trunc(toNum(rhs)));
+          const msb = lo === null ? hi : Math.max(hi, lo);
+          const lsb = lo === null ? hi : Math.min(hi, lo);
+          const width = BigInt(msb - lsb + 1);
+          const mask = ((1n << width) - 1n) << BigInt(lsb);
+          const next = (orig & ~mask) | ((rval & ((1n << width) - 1n)) << BigInt(lsb));
+          const updated = mkNum(Number(next), target.fmt);
+          scope[node.name] = updated;
+          return updated;
+        }
+        default: throw new Error('評価エラー');
+      }
+    }
+
+    return evalAst(ast, env);
+  }
+
+  /* =========================================================================
+   * 6. Syntax Highlighting
+   * ========================================================================= */
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightExpr(src) {
+    if (!src) return '&nbsp;';
+    const re = /(#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b)|("(?:\\.|[^"\\])*"?)|('(?:\\.|[^'\\])*'?)|(0[xX][0-9a-fA-F_]+)|(0[bB][01_]+)|(\b\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?(?:ki|Mi|Gi|Ti|Pi|[TGMkmuμnpf])?\b)|(<<<|>>>|\.\.=|<<|>>|\/\/|\+\||==|!=|<=|>=|&&|\|\||=>|\.\.|[+\-*\/%^$~&|!<>?:=])|(\bdef\b|\btrue\b|\bfalse\b)|(\b[a-zA-Z_][a-zA-Z0-9_]*\b)/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(src)) !== null) {
+      if (m.index > last) out += `<span class="tok-punc">${escapeHtml(src.slice(last, m.index))}</span>`;
+      const txt = escapeHtml(m[0]);
+      if (m[1]) out += `<span class="tok-col" style="border-bottom:2px solid ${txt}">${txt}</span>`;
+      else if (m[2] || m[3]) out += `<span class="tok-str">${txt}</span>`;
+      else if (m[4]) out += `<span class="tok-hex">${txt}</span>`;
+      else if (m[5]) out += `<span class="tok-bin">${txt}</span>`;
+      else if (m[6]) out += `<span class="${/[a-zA-Zμ]$/.test(m[0]) ? 'tok-si' : 'tok-num'}">${txt}</span>`;
+      else if (m[7]) out += `<span class="tok-op">${txt}</span>`;
+      else if (m[8]) out += `<span class="tok-kw">${txt}</span>`;
+      else if (m[9]) {
+        const isFn = Object.prototype.hasOwnProperty.call(BUILTIN_FUNCS, m[0]) || src[re.lastIndex] === '(';
+        out += `<span class="${isFn ? 'tok-fn' : 'tok-var'}">${txt}</span>`;
+      }
+      last = re.lastIndex;
+    }
+    if (last < src.length) out += `<span class="tok-punc">${escapeHtml(src.slice(last))}</span>`;
+    return out;
+  }
+
+  /* =========================================================================
+   * 7. Application State & Persistence
+   * ========================================================================= */
+  const STORAGE_KEY = 'radix_sheet_state_v1';
+  const SAMPLE_EXPRESSIONS = [
+    '10k * 4.7u',
+    'x = 0x1234',
+    'x[11:4]',
+    'def f(t) = t^2 - 2',
+    'solve(f)',
+    'plot(t => sin(t) / (1 + 0.15 * t^2))',
+    ''
+  ];
+
+  let nextRowId = 1;
+  function makeRow(expr = '') {
+    return { id: nextRowId++, expr, result: null, error: null };
+  }
+
+  function defaultState() {
+    const isMobileLike = window.innerWidth <= 900 || ('ontouchstart' in window);
+    return {
+      sheets: [
+        { id: 'sheet-1', name: 'Sheet 1 (Demo)', rows: SAMPLE_EXPRESSIONS.map(makeRow) }
+      ],
+      activeSheetId: 'sheet-1',
+      activeRowIndex: SAMPLE_EXPRESSIONS.length - 1,
+      radixMode: 'auto',
+      kbdOpen: true,
+      kbdTab: 'num',
+      abcShift: false,
+      settings: {
+        customIme: isMobileLike,
+        autoAns: true,
+        rpnMode: false,
+        haptic: true,
+        lightTheme: false
+      }
+    };
+  }
+
+  let state = defaultState();
+  const undoStack = [];
+  const redoStack = [];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.sheets) && parsed.sheets.length > 0) {
+        state = {
+          ...defaultState(),
+          ...parsed,
+          settings: { ...defaultState().settings, ...(parsed.settings || {}) }
+        };
+        state.sheets.forEach(sh => {
+          sh.rows = (sh.rows || []).map(r => ({ id: nextRowId++, expr: r.expr || '', result: null, error: null }));
+          if (sh.rows.length === 0) sh.rows.push(makeRow(''));
+        });
+      }
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      const serializable = {
+        sheets: state.sheets.map(sh => ({
+          id: sh.id,
+          name: sh.name,
+          rows: sh.rows.map(r => ({ expr: r.expr }))
+        })),
+        activeSheetId: state.activeSheetId,
+        activeRowIndex: state.activeRowIndex,
+        radixMode: state.radixMode,
+        kbdOpen: state.kbdOpen,
+        kbdTab: state.kbdTab,
+        settings: state.settings
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable));
+    } catch (_) {}
+  }
+
+  function currentSheet() {
+    return state.sheets.find(s => s.id === state.activeSheetId) || state.sheets[0];
+  }
+
+  function pushUndo() {
+    const snap = currentSheet().rows.map(r => r.expr);
+    undoStack.push(snap);
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack.length = 0;
+  }
+
+  function doUndo() {
+    if (undoStack.length === 0) return;
+    const sh = currentSheet();
+    redoStack.push(sh.rows.map(r => r.expr));
+    const prev = undoStack.pop();
+    sh.rows = prev.map(makeRow);
+    state.activeRowIndex = Math.min(state.activeRowIndex, sh.rows.length - 1);
+    recalcAndRender(true);
+  }
+
+  function doRedo() {
+    if (redoStack.length === 0) return;
+    const sh = currentSheet();
+    undoStack.push(sh.rows.map(r => r.expr));
+    const next = redoStack.pop();
+    sh.rows = next.map(makeRow);
+    state.activeRowIndex = Math.min(state.activeRowIndex, sh.rows.length - 1);
+    recalcAndRender(true);
+  }
+
+  /* =========================================================================
+   * 8. Sheet Recalculation & Rendering
+   * ========================================================================= */
+  let lastEnvKeys = [];
+
+  function recalcSheet() {
+    const sh = currentSheet();
+    const env = {};
+    let lastAns = mkNum(0);
+
+    for (const row of sh.rows) {
+      row.result = null;
+      row.error = null;
+      if (!row.expr.trim()) continue;
+      env.ans = lastAns;
+      try {
+        const res = evalLine(row.expr, env);
+        row.result = res;
+        if (res && res.kind !== 'plot' && res.kind !== 'fn') lastAns = res;
+      } catch (err) {
+        row.error = err && err.message ? err.message : '計算エラー';
+      }
+    }
+    lastEnvKeys = Object.keys(env).filter(k => k !== 'ans');
+  }
+
+  function buildPlotSvg(plotVal) {
+    const W = 440, H = 150, pad = 16;
+    const { points, minX, maxX, minY, maxY } = plotVal;
+    const mapX = x => pad + ((x - minX) / (maxX - minX)) * (W - pad * 2);
+    const mapY = y => H - pad - ((y - minY) / (maxY - minY)) * (H - pad * 2);
+
+    const zeroX = minX <= 0 && maxX >= 0 ? mapX(0) : null;
+    const zeroY = minY <= 0 && maxY >= 0 ? mapY(0) : null;
+
+    let pathD = '';
+    let penDown = false;
+    for (const pt of points) {
+      if (!pt) { penDown = false; continue; }
+      const px = mapX(pt[0]).toFixed(1), py = mapY(pt[1]).toFixed(1);
+      pathD += (penDown ? 'L' : 'M') + px + ' ' + py + ' ';
+      penDown = true;
+    }
+
+    return `
+      <div class="plot-box">
+        <div class="plot-header">
+          <span>x ∈ [${minX}, ${maxX}]</span>
+          <span>y ∈ [${Number(minY.toPrecision(4))}, ${Number(maxY.toPrecision(4))}]</span>
+        </div>
+        <svg class="plot-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+          ${zeroX !== null ? `<line x1="${zeroX}" y1="0" x2="${zeroX}" y2="${H}" stroke="rgba(148,163,184,0.35)" stroke-dasharray="3,3"/>` : ''}
+          ${zeroY !== null ? `<line x1="0" y1="${zeroY}" x2="${W}" y2="${zeroY}" stroke="rgba(148,163,184,0.35)" stroke-dasharray="3,3"/>` : ''}
+          <path d="${pathD}" fill="none" stroke="#4f8cff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+      </div>
+    `;
+  }
+
+  const sheetRowsEl = document.getElementById('sheetRows');
+  const inspectorBarEl = document.getElementById('inspectorBar');
+  const sheetSelectEl = document.getElementById('sheetSelect');
+
+  function renderInspector() {
+    const sh = currentSheet();
+    const row = sh.rows[state.activeRowIndex];
+    if (!row || !row.result) {
+      inspectorBarEl.innerHTML = `<span class="insp-chip"><span class="insp-label">READY</span><span class="insp-val">式を入力すると Dec / Hex / Bin / SI を同時表示します</span></span>`;
+      return;
+    }
+    const v = row.result;
+    const chips = [];
+    if (v.kind === 'color') {
+      const hex = formatColor(v.value);
+      const r = (v.value >>> 16) & 255, g = (v.value >>> 8) & 255, b = v.value & 255;
+      chips.push({ label: 'COLOR', val: hex, swatch: hex });
+      chips.push({ label: 'RGB', val: `${r}, ${g}, ${b}` });
+      chips.push({ label: '565', val: formatValue(BUILTIN_FUNCS.rgbTo565([v]), 'hex') });
+    } else if (v.kind === 'num' || v.kind === 'char') {
+      const n = v.value;
+      chips.push({ label: 'DEC', val: formatDec(n) });
+      if (Number.isFinite(n) && Math.abs(n) < 1e15) {
+        chips.push({ label: 'HEX', val: formatHex(n) });
+        if (Math.abs(n) <= 0xFFFFFFFF) chips.push({ label: 'BIN', val: formatBin(n) });
+        chips.push({ label: 'SI', val: formatSI(n) });
+        if (Math.abs(n) >= 1024) chips.push({ label: 'IEC', val: formatKibi(n) });
+      }
+    } else {
+      chips.push({ label: v.kind.toUpperCase(), val: formatValue(v, state.radixMode) });
+    }
+
+    inspectorBarEl.innerHTML = chips.map(c =>
+      `<button type="button" class="insp-chip" data-copy="${escapeHtml(c.val)}" title="タップでコピー">` +
+      (c.swatch ? `<span class="insp-swatch" style="background:${c.swatch}"></span>` : '') +
+      `<span class="insp-label">${c.label}</span><span class="insp-val">${escapeHtml(c.val)}</span></button>`
+    ).join('');
+  }
+
+  function renderSheetSelector() {
+    sheetSelectEl.innerHTML = state.sheets.map(s =>
+      `<option value="${s.id}" ${s.id === state.activeSheetId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+    ).join('');
+  }
+
+  function renderRows(focusActive = false, caretPos = null) {
+    const sh = currentSheet();
+    const useCustomIme = state.settings.customIme && state.kbdOpen;
+    const inputModeVal = useCustomIme ? 'none' : 'text';
+
+    sheetRowsEl.innerHTML = sh.rows.map((row, idx) => {
+      const isActive = idx === state.activeRowIndex;
+      let resHtml = '';
+      if (row.error) {
+        resHtml = `<span class="result-val is-err" title="${escapeHtml(row.error)}">${escapeHtml(row.error)}</span>`;
+      } else if (row.result) {
+        const formatted = formatValue(row.result, state.radixMode);
+        const swatch = row.result.kind === 'color'
+          ? `<span class="insp-swatch" style="background:${formatted}"></span>` : '';
+        const extraCls = row.result.kind === 'fn' ? ' is-fn' : '';
+        resHtml = `<span class="result-eq">=</span>${swatch}<span class="result-val${extraCls}" data-copy="${escapeHtml(formatted)}">${escapeHtml(formatted)}</span>`;
+      }
+
+      const plotHtml = (row.result && row.result.kind === 'plot') ? buildPlotSvg(row.result) : '';
+
+      return `
+        <div class="calc-row${isActive ? ' active' : ''}" data-idx="${idx}">
+          <div class="calc-row-main">
+            <div class="row-num">${idx + 1}</div>
+            <div class="expr-wrap">
+              <div class="expr-highlight" id="hl-${idx}">${highlightExpr(row.expr)}</div>
+              <input
+                type="text"
+                class="expr-input"
+                id="inp-${idx}"
+                data-idx="${idx}"
+                value="${escapeHtml(row.expr)}"
+                placeholder="${idx === sh.rows.length - 1 ? '式を入力 (例: 0x10 + 10k)' : ''}"
+                inputmode="${inputModeVal}"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+            </div>
+            <div class="result-wrap" data-idx="${idx}">${resHtml}</div>
+            <div class="row-actions">
+              <button type="button" class="row-mini-btn" data-act="ins-above" data-idx="${idx}" title="上に挿入">↑+</button>
+              <button type="button" class="row-mini-btn del" data-act="del-row" data-idx="${idx}" title="行を削除">×</button>
+            </div>
+          </div>
+          ${plotHtml}
+        </div>
+      `;
+    }).join('');
+
+    renderInspector();
+    renderKbdStrip();
+
+    if (focusActive) {
+      const inp = document.getElementById(`inp-${state.activeRowIndex}`);
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        const pos = caretPos !== null ? Math.max(0, Math.min(caretPos, inp.value.length)) : inp.value.length;
+        try { inp.setSelectionRange(pos, pos); } catch (_) {}
+        inp.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  function recalcAndRender(focusActive = false, caretPos = null) {
+    recalcSheet();
+    renderRows(focusActive, caretPos);
+    saveState();
+  }
+
+  // Fast live update when typing in active input without destroying DOM focus
+  function updateLiveResultsOnly() {
+    recalcSheet();
+    const sh = currentSheet();
+    sh.rows.forEach((row, idx) => {
+      const hl = document.getElementById(`hl-${idx}`);
+      if (hl) hl.innerHTML = highlightExpr(row.expr);
+      const rowEl = sheetRowsEl.children[idx];
+      if (!rowEl) return;
+      const resWrap = rowEl.querySelector('.result-wrap');
+      if (resWrap) {
+        if (row.error) {
+          resWrap.innerHTML = `<span class="result-val is-err" title="${escapeHtml(row.error)}">${escapeHtml(row.error)}</span>`;
+        } else if (row.result) {
+          const formatted = formatValue(row.result, state.radixMode);
+          const swatch = row.result.kind === 'color'
+            ? `<span class="insp-swatch" style="background:${formatted}"></span>` : '';
+          const extraCls = row.result.kind === 'fn' ? ' is-fn' : '';
+          resWrap.innerHTML = `<span class="result-eq">=</span>${swatch}<span class="result-val${extraCls}" data-copy="${escapeHtml(formatted)}">${escapeHtml(formatted)}</span>`;
+        } else {
+          resWrap.innerHTML = '';
+        }
+      }
+      const existingPlot = rowEl.querySelector('.plot-box');
+      if (row.result && row.result.kind === 'plot') {
+        const html = buildPlotSvg(row.result);
+        if (existingPlot) existingPlot.outerHTML = html;
+        else rowEl.insertAdjacentHTML('beforeend', html);
+      } else if (existingPlot) {
+        existingPlot.remove();
+      }
+    });
+    renderInspector();
+    renderKbdStrip();
+    saveState();
+  }
+
+  /* =========================================================================
+   * 9. Android Math Expression Keyboard
+   * ========================================================================= */
+  const kbdDockEl = document.getElementById('kbdDock');
+  const kbdStripEl = document.getElementById('kbdStrip');
+  const kbdBodyEl = document.getElementById('kbdBody');
+
+  function haptic() {
+    if (state.settings.haptic && navigator.vibrate) {
+      try { navigator.vibrate(8); } catch (_) {}
+    }
+  }
+
+  function getActiveInput() {
+    return document.getElementById(`inp-${state.activeRowIndex}`);
+  }
+
+  function getAutocompletePrefix() {
+    const inp = getActiveInput();
+    const sh = currentSheet();
+    const row = sh.rows[state.activeRowIndex];
+    if (!row) return '';
+    const pos = inp ? (inp.selectionStart ?? row.expr.length) : row.expr.length;
+    const before = row.expr.slice(0, pos);
+    const m = before.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);
+    return m ? m[1] : '';
+  }
+
+  function renderKbdStrip() {
+    const prefix = getAutocompletePrefix();
+    let html = '';
+
+    if (prefix.length >= 1) {
+      const pool = [...new Set([...lastEnvKeys, ...ALL_SYMBOLS])];
+      const matches = pool.filter(s => s.toLowerCase().startsWith(prefix.toLowerCase()) && s !== prefix).slice(0, 8);
+      if (matches.length > 0) {
+        html += matches.map(sym => {
+          const isFn = Object.prototype.hasOwnProperty.call(BUILTIN_FUNCS, sym);
+          return `<button type="button" class="strip-btn ac-chip" data-ac="${escapeHtml(sym)}" data-ac-fn="${isFn ? '1' : '0'}">${escapeHtml(sym)}${isFn ? '()' : ''}</button>`;
+        }).join('');
+      }
+    }
+
+    if (!html) {
+      html = `
+        <button type="button" class="strip-btn" data-nav="left" title="カーソル左">◀</button>
+        <button type="button" class="strip-btn" data-nav="right" title="カーソル右">▶</button>
+        <button type="button" class="strip-btn" data-nav="home" title="行頭">⇤</button>
+        <button type="button" class="strip-btn" data-nav="end" title="行末">⇥</button>
+        <button type="button" class="strip-btn" data-ins="ans">ans</button>
+        <button type="button" class="strip-btn" data-ins=" = ">=</button>
+        <button type="button" class="strip-btn" data-act="undo" title="元に戻す">↶</button>
+        <button type="button" class="strip-btn" data-act="redo" title="やり直し">↷</button>
+      `;
+    }
+
+    const osActive = !state.settings.customIme;
+    html += `<button type="button" class="strip-btn os-toggle" data-act="toggle-os-ime" title="OSキーボード切替">${osActive ? 'OS:ON' : 'OS:OFF'}</button>`;
+    kbdStripEl.innerHTML = html;
+  }
+
+  function renderKbdBody() {
+    const tab = state.kbdTab;
+    if (tab === 'num') {
+      kbdBodyEl.innerHTML = `
+        <div class="si-row">
+          <button type="button" class="kbtn si" data-ins="G">G<span class="sub">10⁹</span></button>
+          <button type="button" class="kbtn si" data-ins="M">M<span class="sub">10⁶</span></button>
+          <button type="button" class="kbtn si" data-ins="k">k<span class="sub">10³</span></button>
+          <button type="button" class="kbtn si" data-ins="m">m<span class="sub">10⁻³</span></button>
+          <button type="button" class="kbtn si" data-ins="u">u<span class="sub">10⁻⁶</span></button>
+          <button type="button" class="kbtn si" data-ins="n">n<span class="sub">10⁻⁹</span></button>
+          <button type="button" class="kbtn si" data-ins="p">p<span class="sub">10⁻¹²</span></button>
+          <button type="button" class="kbtn si" data-ins="e">e<span class="sub">EXP</span></button>
+        </div>
+        <div class="kbd-grid cols-6">
+          <button type="button" class="kbtn op" data-ins="(">(</button>
+          <button type="button" class="kbtn op" data-ins=")">)</button>
+          <button type="button" class="kbtn" data-ins="7">7</button>
+          <button type="button" class="kbtn" data-ins="8">8</button>
+          <button type="button" class="kbtn" data-ins="9">9</button>
+          <button type="button" class="kbtn del" data-act="bksp">⌫</button>
+
+          <button type="button" class="kbtn op" data-ins="^">^<span class="sub">乗</span></button>
+          <button type="button" class="kbtn op" data-ins="//">//<span class="sub">整数割</span></button>
+          <button type="button" class="kbtn" data-ins="4">4</button>
+          <button type="button" class="kbtn" data-ins="5">5</button>
+          <button type="button" class="kbtn" data-ins="6">6</button>
+          <button type="button" class="kbtn op" data-ins="/">/</button>
+
+          <button type="button" class="kbtn op" data-ins="%">%</button>
+          <button type="button" class="kbtn op" data-ins="*">*</button>
+          <button type="button" class="kbtn" data-ins="1">1</button>
+          <button type="button" class="kbtn" data-ins="2">2</button>
+          <button type="button" class="kbtn" data-ins="3">3</button>
+          <button type="button" class="kbtn op" data-ins="-">-</button>
+
+          <button type="button" class="kbtn op" data-ins=",">,</button>
+          <button type="button" class="kbtn op" data-ins="_">_</button>
+          <button type="button" class="kbtn" data-ins="0">0</button>
+          <button type="button" class="kbtn" data-ins=".">.</button>
+          <button type="button" class="kbtn op" data-ins="+">+</button>
+          <button type="button" class="kbtn act" data-act="enter">↵</button>
+        </div>
+      `;
+    } else if (tab === 'hex') {
+      kbdBodyEl.innerHTML = `
+        <div class="si-row">
+          <button type="button" class="kbtn si" data-ins="0x">0x</button>
+          <button type="button" class="kbtn si" data-ins="0b">0b</button>
+          <button type="button" class="kbtn si" data-ins="0o">0o</button>
+          <button type="button" class="kbtn si" data-ins="#">#色</button>
+          <button type="button" class="kbtn si" data-ins="ki">ki</button>
+          <button type="button" class="kbtn si" data-ins="Mi">Mi</button>
+          <button type="button" class="kbtn si" data-ins="Gi">Gi</button>
+          <button type="button" class="kbtn si" data-ins="$">$分数</button>
+        </div>
+        <div class="kbd-grid cols-6">
+          <button type="button" class="kbtn" data-ins="A">A</button>
+          <button type="button" class="kbtn" data-ins="B">B</button>
+          <button type="button" class="kbtn" data-ins="C">C</button>
+          <button type="button" class="kbtn" data-ins="D">D</button>
+          <button type="button" class="kbtn" data-ins="E">E</button>
+          <button type="button" class="kbtn" data-ins="F">F</button>
+
+          <button type="button" class="kbtn op" data-ins="~">~<span class="sub">NOT</span></button>
+          <button type="button" class="kbtn op" data-ins="&amp;">&amp;<span class="sub">AND</span></button>
+          <button type="button" class="kbtn op" data-ins="|">|<span class="sub">OR</span></button>
+          <button type="button" class="kbtn op" data-ins="+|">+|<span class="sub">XOR</span></button>
+          <button type="button" class="kbtn op" data-ins="&lt;&lt;">&lt;&lt;</button>
+          <button type="button" class="kbtn op" data-ins="&gt;&gt;">&gt;&gt;</button>
+
+          <button type="button" class="kbtn op" data-ins="[">[</button>
+          <button type="button" class="kbtn op" data-ins="]">]</button>
+          <button type="button" class="kbtn op" data-ins=":">:<span class="sub">bit選択</span></button>
+          <button type="button" class="kbtn op" data-ins="&lt;&lt;&lt;">&lt;&lt;&lt;</button>
+          <button type="button" class="kbtn op" data-ins="&gt;&gt;&gt;">&gt;&gt;&gt;</button>
+          <button type="button" class="kbtn del" data-act="bksp">⌫</button>
+
+          <button type="button" class="kbtn fn" data-ins-fn="hex">hex()</button>
+          <button type="button" class="kbtn fn" data-ins-fn="bin">bin()</button>
+          <button type="button" class="kbtn fn" data-ins-fn="dec">dec()</button>
+          <button type="button" class="kbtn fn" data-ins-fn="si">si()</button>
+          <button type="button" class="kbtn fn" data-ins-fn="count1">cnt1()</button>
+          <button type="button" class="kbtn act" data-act="enter">↵</button>
+        </div>
+      `;
+    } else if (tab === 'fn') {
+      kbdBodyEl.innerHTML = `
+        <div class="kbd-grid cols-6">
+          <button type="button" class="kbtn fn sm" data-ins="PI">PI</button>
+          <button type="button" class="kbtn fn sm" data-ins="E">E</button>
+          <button type="button" class="kbtn fn sm" data-ins="def ">def</button>
+          <button type="button" class="kbtn op sm" data-ins=" =&gt; ">=&gt;</button>
+          <button type="button" class="kbtn op sm" data-ins="..">..</button>
+          <button type="button" class="kbtn op sm" data-ins="..=">..=</button>
+
+          <button type="button" class="kbtn fn sm" data-ins-fn="sin">sin()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="cos">cos()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="tan">tan()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="sqrt">sqrt()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="log2">log2()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="log10">log10()</button>
+
+          <button type="button" class="kbtn fn sm" data-ins-fn="solve">solve()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="plot">plot()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="sum">sum()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="ave">ave()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="esRound">esRnd()</button>
+          <button type="button" class="kbtn fn sm" data-ins-fn="primeFact">fact()</button>
+
+          <button type="button" class="kbtn op sm" data-ins="==">==</button>
+          <button type="button" class="kbtn op sm" data-ins="!=">!=</button>
+          <button type="button" class="kbtn op sm" data-ins="&lt;">&lt;</button>
+          <button type="button" class="kbtn op sm" data-ins="&gt;">&gt;</button>
+          <button type="button" class="kbtn op sm" data-ins=" ? ">?</button>
+          <button type="button" class="kbtn del sm" data-act="bksp">⌫</button>
+
+          <button type="button" class="kbtn op sm" data-ins="&amp;&amp;">&amp;&amp;</button>
+          <button type="button" class="kbtn op sm" data-ins="||">||</button>
+          <button type="button" class="kbtn op sm" data-ins="!">!</button>
+          <button type="button" class="kbtn fn sm" data-ins="x">x</button>
+          <button type="button" class="kbtn fn sm" data-ins="y">y</button>
+          <button type="button" class="kbtn act sm" data-act="enter">↵</button>
+        </div>
+      `;
+    } else {
+      const sh = state.abcShift;
+      const r1 = 'qwertyuiop'.split('');
+      const r2 = 'asdfghjkl'.split('');
+      const r3 = 'zxcvbnm'.split('');
+      const fmt = c => sh ? c.toUpperCase() : c;
+      kbdBodyEl.innerHTML = `
+        <div class="kbd-grid cols-10">
+          ${r1.map(c => `<button type="button" class="kbtn sm" data-ins="${fmt(c)}">${fmt(c)}</button>`).join('')}
+          ${r2.map(c => `<button type="button" class="kbtn sm" data-ins="${fmt(c)}">${fmt(c)}</button>`).join('')}
+          <button type="button" class="kbtn op sm" data-ins="_">_</button>
+          <button type="button" class="kbtn op sm" data-act="shift">${sh ? '⇧ON' : '⇧'}</button>
+          ${r3.map(c => `<button type="button" class="kbtn sm" data-ins="${fmt(c)}">${fmt(c)}</button>`).join('')}
+          <button type="button" class="kbtn del sm span-2" data-act="bksp">⌫</button>
+          <button type="button" class="kbtn op sm span-2" data-ins="&quot;">"</button>
+          <button type="button" class="kbtn op sm" data-ins="'">'</button>
+          <button type="button" class="kbtn sm span-3" data-ins=" ">Space</button>
+          <button type="button" class="kbtn op sm span-2" data-ins="=">=</button>
+          <button type="button" class="kbtn act sm span-2" data-act="enter">↵</button>
+        </div>
+      `;
+    }
+  }
+
+  /* =========================================================================
+   * 10. Input Editing, Auto-ans, RPN, Caret Operations
+   * ========================================================================= */
+  const BINARY_OP_LEAD = /^[+\-*\/%^&$|]|^\/\/|^\+\||^<<|^>>/;
+
+  function insertTextAtCaret(text, caretOffsetBack = 0) {
+    const sh = currentSheet();
+    const row = sh.rows[state.activeRowIndex];
+    if (!row) return;
+    const inp = getActiveInput();
+    let start = inp ? (inp.selectionStart ?? row.expr.length) : row.expr.length;
+    let end = inp ? (inp.selectionEnd ?? row.expr.length) : row.expr.length;
+
+    // Auto-insert "ans" if starting an empty line with a binary operator
+    let insertStr = text;
+    if (state.settings.autoAns && !state.settings.rpnMode && row.expr.trim() === '' && state.activeRowIndex > 0 && BINARY_OP_LEAD.test(text.trim())) {
+      insertStr = 'ans ' + text;
+    }
+
+    pushUndo();
+    row.expr = row.expr.slice(0, start) + insertStr + row.expr.slice(end);
+    const nextPos = start + insertStr.length - caretOffsetBack;
+    if (inp) {
+      inp.value = row.expr;
+      inp.focus({ preventScroll: true });
+      try { inp.setSelectionRange(nextPos, nextPos); } catch (_) {}
+    }
+    updateLiveResultsOnly();
+  }
+
+  function backspaceAtCaret() {
+    const sh = currentSheet();
+    const row = sh.rows[state.activeRowIndex];
+    if (!row) return;
+    const inp = getActiveInput();
+    const start = inp ? (inp.selectionStart ?? row.expr.length) : row.expr.length;
+    const end = inp ? (inp.selectionEnd ?? row.expr.length) : row.expr.length;
+
+    if (start === 0 && end === 0) {
+      if (row.expr === '' && sh.rows.length > 1 && state.activeRowIndex > 0) {
+        pushUndo();
+        sh.rows.splice(state.activeRowIndex, 1);
+        state.activeRowIndex--;
+        recalcAndRender(true);
+      }
+      return;
+    }
+
+    pushUndo();
+    let nextPos = start;
+    if (start !== end) {
+      row.expr = row.expr.slice(0, start) + row.expr.slice(end);
+    } else {
+      row.expr = row.expr.slice(0, start - 1) + row.expr.slice(end);
+      nextPos = start - 1;
+    }
+    if (inp) {
+      inp.value = row.expr;
+      inp.focus({ preventScroll: true });
+      try { inp.setSelectionRange(nextPos, nextPos); } catch (_) {}
+    }
+    updateLiveResultsOnly();
+  }
+
+  function moveCaret(dir) {
+    const inp = getActiveInput();
+    if (!inp) return;
+    const pos = inp.selectionStart ?? inp.value.length;
+    let next = pos;
+    if (dir === 'left') next = Math.max(0, pos - 1);
+    else if (dir === 'right') next = Math.min(inp.value.length, pos + 1);
+    else if (dir === 'home') next = 0;
+    else if (dir === 'end') next = inp.value.length;
+    inp.focus({ preventScroll: true });
+    try { inp.setSelectionRange(next, next); } catch (_) {}
+    renderKbdStrip();
+  }
+
+  function commitEnter(insertBefore = false) {
+    const sh = currentSheet();
+    const idx = state.activeRowIndex;
+    const row = sh.rows[idx];
+    if (!row) return;
+
+    // RPN mode: operator-only line combines previous 2 rows
+    if (state.settings.rpnMode && idx >= 2 && /^[+\-*\/^%&|]+$/.test(row.expr.trim())) {
+      const ops = row.expr.trim().split('');
+      pushUndo();
+      let curIdx = idx;
+      for (const op of ops) {
+        if (curIdx < 2) break;
+        const a = sh.rows[curIdx - 2].expr.trim();
+        const b = sh.rows[curIdx - 1].expr.trim();
+        const combined = `(${a})${op}(${b})`;
+        sh.rows.splice(curIdx - 2, 2, makeRow(combined));
+        curIdx--;
+      }
+      sh.rows[curIdx].expr = '';
+      state.activeRowIndex = curIdx;
+      recalcAndRender(true, 0);
+      return;
+    }
+
+    pushUndo();
+    if (insertBefore) {
+      sh.rows.splice(idx, 0, makeRow(''));
+      state.activeRowIndex = idx;
+    } else {
+      if (idx === sh.rows.length - 1) {
+        sh.rows.push(makeRow(''));
+        state.activeRowIndex = sh.rows.length - 1;
+      } else {
+        sh.rows.splice(idx + 1, 0, makeRow(''));
+        state.activeRowIndex = idx + 1;
+      }
+    }
+    recalcAndRender(true, 0);
+  }
+
+  function applyAutocomplete(sym, isFn) {
+    const sh = currentSheet();
+    const row = sh.rows[state.activeRowIndex];
+    const inp = getActiveInput();
+    if (!row || !inp) return;
+    const pos = inp.selectionStart ?? row.expr.length;
+    const before = row.expr.slice(0, pos);
+    const m = before.match(/([a-zA-Z_][a-zA-Z0-9_]*)$/);
+    const start = m ? pos - m[1].length : pos;
+    const rep = isFn ? sym + '()' : sym;
+    pushUndo();
+    row.expr = row.expr.slice(0, start) + rep + row.expr.slice(pos);
+    const nextPos = start + rep.length - (isFn ? 1 : 0);
+    inp.value = row.expr;
+    inp.focus({ preventScroll: true });
+    try { inp.setSelectionRange(nextPos, nextPos); } catch (_) {}
+    updateLiveResultsOnly();
+  }
+
+  /* =========================================================================
+   * 11. Clipboard, Toast & Event Wiring
+   * ========================================================================= */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(`コピーしました: ${text.slice(0, 28)}`)).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('コピーしました'); } catch (_) {}
+    ta.remove();
+  }
+
+  // Sheet input & click delegation
+  sheetRowsEl.addEventListener('focusin', (e) => {
+    const inp = e.target.closest('.expr-input');
+    if (!inp) return;
+    const idx = Number(inp.dataset.idx);
+    if (idx !== state.activeRowIndex) {
+      state.activeRowIndex = idx;
+      sheetRowsEl.querySelectorAll('.calc-row').forEach((el, i) => el.classList.toggle('active', i === idx));
+      renderInspector();
+      renderKbdStrip();
+    }
+  });
+
+  sheetRowsEl.addEventListener('input', (e) => {
+    const inp = e.target.closest('.expr-input');
+    if (!inp) return;
+    const idx = Number(inp.dataset.idx);
+    const sh = currentSheet();
+    sh.rows[idx].expr = inp.value;
+    updateLiveResultsOnly();
+  });
+
+  sheetRowsEl.addEventListener('keydown', (e) => {
+    const inp = e.target.closest('.expr-input');
+    if (!inp) return;
+    const idx = Number(inp.dataset.idx);
+    const sh = currentSheet();
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitEnter(e.shiftKey);
+    } else if (e.key === 'ArrowUp' && !e.altKey) {
+      if (idx > 0) {
+        e.preventDefault();
+        state.activeRowIndex = idx - 1;
+        renderRows(true);
+      }
+    } else if (e.key === 'ArrowDown' && !e.altKey) {
+      if (idx < sh.rows.length - 1) {
+        e.preventDefault();
+        state.activeRowIndex = idx + 1;
+        renderRows(true);
+      }
+    } else if (e.shiftKey && e.key === 'Delete') {
+      e.preventDefault();
+      if (sh.rows.length > 1) {
+        pushUndo();
+        sh.rows.splice(idx, 1);
+        state.activeRowIndex = Math.min(idx, sh.rows.length - 1);
+        recalcAndRender(true);
+      } else {
+        sh.rows[0].expr = '';
+        recalcAndRender(true);
+      }
+    } else if (e.key === 'Tab') {
+      const prefix = getAutocompletePrefix();
+      if (prefix) {
+        const pool = [...new Set([...lastEnvKeys, ...ALL_SYMBOLS])];
+        const match = pool.find(s => s.toLowerCase().startsWith(prefix.toLowerCase()) && s !== prefix);
+        if (match) {
+          e.preventDefault();
+          applyAutocomplete(match, Object.prototype.hasOwnProperty.call(BUILTIN_FUNCS, match));
+        }
+      }
+    }
+  });
+
+  sheetRowsEl.addEventListener('click', (e) => {
+    const actBtn = e.target.closest('[data-act]');
+    if (actBtn) {
+      const idx = Number(actBtn.dataset.idx);
+      const sh = currentSheet();
+      if (actBtn.dataset.act === 'ins-above') {
+        pushUndo();
+        sh.rows.splice(idx, 0, makeRow(''));
+        state.activeRowIndex = idx;
+        recalcAndRender(true, 0);
+      } else if (actBtn.dataset.act === 'del-row') {
+        pushUndo();
+        if (sh.rows.length > 1) {
+          sh.rows.splice(idx, 1);
+          state.activeRowIndex = Math.min(idx, sh.rows.length - 1);
+        } else {
+          sh.rows[0].expr = '';
+        }
+        recalcAndRender(true);
+      }
+      return;
+    }
+
+    const copyEl = e.target.closest('[data-copy]');
+    if (copyEl) {
+      copyText(copyEl.dataset.copy);
+      return;
+    }
+
+    const rowEl = e.target.closest('.calc-row');
+    if (rowEl && !e.target.closest('.expr-input')) {
+      const idx = Number(rowEl.dataset.idx);
+      state.activeRowIndex = idx;
+      const inp = document.getElementById(`inp-${idx}`);
+      if (inp) inp.focus({ preventScroll: true });
+    }
+  });
+
+  // Inspector copy click
+  inspectorBarEl.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-copy]');
+    if (chip) copyText(chip.dataset.copy);
+  });
+
+  // Keyboard dock interaction (with hold-to-repeat for bksp & arrows)
+  let repeatTimer = null;
+  function stopRepeat() { if (repeatTimer) { clearInterval(repeatTimer); clearTimeout(repeatTimer); repeatTimer = null; } }
+
+  function handleKbdButton(btn) {
+    haptic();
+    if (btn.dataset.ins !== undefined) {
+      insertTextAtCaret(btn.dataset.ins);
+    } else if (btn.dataset.insFn !== undefined) {
+      insertTextAtCaret(btn.dataset.insFn + '()', 1);
+    } else if (btn.dataset.ac !== undefined) {
+      applyAutocomplete(btn.dataset.ac, btn.dataset.acFn === '1');
+    } else if (btn.dataset.nav) {
+      moveCaret(btn.dataset.nav);
+    } else if (btn.dataset.act) {
+      const act = btn.dataset.act;
+      if (act === 'bksp') backspaceAtCaret();
+      else if (act === 'enter') commitEnter(false);
+      else if (act === 'undo') doUndo();
+      else if (act === 'redo') doRedo();
+      else if (act === 'shift') { state.abcShift = !state.abcShift; renderKbdBody(); }
+      else if (act === 'toggle-os-ime') {
+        state.settings.customIme = !state.settings.customIme;
+        syncSettingsUI();
+        renderRows(true);
+        showToast(state.settings.customIme ? '内蔵数式キーボード優先 (OS IME抑制)' : 'OSキーボード有効');
+      }
+    }
+  }
+
+  kbdDockEl.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || btn.classList.contains('kbd-tab') || btn.id === 'btnHideKbd') return;
+    e.preventDefault(); // Keep focus on expression input!
+    handleKbdButton(btn);
+
+    if (btn.dataset.act === 'bksp' || btn.dataset.nav === 'left' || btn.dataset.nav === 'right') {
+      stopRepeat();
+      repeatTimer = setTimeout(() => {
+        repeatTimer = setInterval(() => handleKbdButton(btn), 75);
+      }, 360);
+    }
+  });
+  window.addEventListener('pointerup', stopRepeat);
+  window.addEventListener('pointercancel', stopRepeat);
+
+  // Keyboard Tabs
+  document.querySelectorAll('.kbd-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      state.kbdTab = tabBtn.dataset.tab;
+      document.querySelectorAll('.kbd-tab').forEach(b => b.classList.toggle('active', b === tabBtn));
+      renderKbdBody();
+      saveState();
+    });
+  });
+
+  function setKbdOpen(open) {
+    state.kbdOpen = open;
+    kbdDockEl.classList.toggle('collapsed', !open);
+    document.getElementById('btnToggleKbd').classList.toggle('active', open);
+    renderRows(false);
+    saveState();
+  }
+
+  document.getElementById('btnToggleKbd').addEventListener('click', () => setKbdOpen(!state.kbdOpen));
+  document.getElementById('btnHideKbd').addEventListener('click', () => setKbdOpen(false));
+
+  // Radix buttons
+  function setRadix(mode) {
+    state.radixMode = mode;
+    document.querySelectorAll('.radix-btn').forEach(b => b.classList.toggle('active', b.dataset.radix === mode));
+    renderRows(false);
+    saveState();
+  }
+  document.querySelectorAll('.radix-btn').forEach(b => b.addEventListener('click', () => setRadix(b.dataset.radix)));
+
+  // Sheet controls
+  sheetSelectEl.addEventListener('change', () => {
+    state.activeSheetId = sheetSelectEl.value;
+    state.activeRowIndex = currentSheet().rows.length - 1;
+    recalcAndRender(true);
+  });
+
+  document.getElementById('btnNewSheet').addEventListener('click', () => {
+    const num = state.sheets.length + 1;
+    const id = 'sheet-' + Date.now();
+    state.sheets.push({ id, name: `Sheet ${num}`, rows: [makeRow('')] });
+    state.activeSheetId = id;
+    state.activeRowIndex = 0;
+    renderSheetSelector();
+    recalcAndRender(true, 0);
+    showToast(`Sheet ${num} を作成しました`);
+  });
+
+
+  document.getElementById('btnClearSheet').addEventListener('click', () => {
+    const sh = currentSheet();
+    pushUndo();
+    sh.rows = [makeRow('')];
+    state.activeRowIndex = 0;
+    recalcAndRender(true, 0);
+    showToast('シートをクリアしました');
+  });
+
+  document.getElementById('btnCopyAll').addEventListener('click', () => {
+    const sh = currentSheet();
+    const lines = sh.rows
+      .filter(r => r.expr.trim())
+      .map(r => r.result ? `${r.expr} = ${formatValue(r.result, state.radixMode)}` : r.expr);
+    copyText(lines.join('\n') || '(空)');
+  });
+
+  // Modals
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
+  document.getElementById('btnHelp').addEventListener('click', () => openModal('helpModal'));
+
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+  });
+
+  // Help "Try" chips
+  document.querySelectorAll('.try-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const expr = chip.dataset.try;
+      const sh = currentSheet();
+      pushUndo();
+      if (sh.rows[state.activeRowIndex] && sh.rows[state.activeRowIndex].expr.trim() === '') {
+        sh.rows[state.activeRowIndex].expr = expr;
+      } else {
+        sh.rows.push(makeRow(expr));
+        state.activeRowIndex = sh.rows.length - 1;
+      }
+      closeModal('helpModal');
+      recalcAndRender(true);
+    });
+  });
+
+  // Settings wiring
+  function syncSettingsUI() {
+    document.getElementById('setCustomIme').checked = state.settings.customIme;
+    document.getElementById('setAutoAns').checked = state.settings.autoAns;
+    document.getElementById('setRpnMode').checked = state.settings.rpnMode;
+    document.getElementById('setHaptic').checked = state.settings.haptic;
+    document.getElementById('setLightTheme').checked = state.settings.lightTheme;
+    document.documentElement.setAttribute('data-theme', state.settings.lightTheme ? 'light' : 'dark');
+  }
+
+  ['setCustomIme', 'setAutoAns', 'setRpnMode', 'setHaptic', 'setLightTheme'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      state.settings.customIme = document.getElementById('setCustomIme').checked;
+      state.settings.autoAns = document.getElementById('setAutoAns').checked;
+      state.settings.rpnMode = document.getElementById('setRpnMode').checked;
+      state.settings.haptic = document.getElementById('setHaptic').checked;
+      state.settings.lightTheme = document.getElementById('setLightTheme').checked;
+      syncSettingsUI();
+      renderRows(false);
+      saveState();
+    });
+  });
+
+  document.getElementById('btnExportTxt').addEventListener('click', () => {
+    const sh = currentSheet();
+    const content = sh.rows
+      .filter(r => r.expr.trim())
+      .map(r => r.result ? `${r.expr} // = ${formatValue(r.result, state.radixMode)}` : r.expr)
+      .join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${sh.name.replace(/\s+/g, '_')}.radixsheet.txt`;
+    a.click();
+    showToast('テキストを書き出しました');
+  });
+
+  // Global desktop shortcuts (matching F1, F8-F12, Ctrl+Z/Y, Ctrl+Shift+C)
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'F1') { e.preventDefault(); openModal('helpModal'); }
+    else if (e.key === 'F8') { e.preventDefault(); setRadix('auto'); }
+    else if (e.key === 'F9') { e.preventDefault(); setRadix('dec'); }
+    else if (e.key === 'F10') { e.preventDefault(); setRadix('hex'); }
+    else if (e.key === 'F11') { e.preventDefault(); setRadix('bin'); }
+    else if (e.key === 'F12') { e.preventDefault(); setRadix('si'); }
+    else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      document.getElementById('btnCopyAll').click();
+    } else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (document.activeElement && document.activeElement.classList.contains('expr-input')) return;
+      e.preventDefault();
+      doUndo();
+    } else if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      doRedo();
+    }
+  });
+
+  /* =========================================================================
+   * 12. Boot
+   * ========================================================================= */
+  loadState();
+  syncSettingsUI();
+  renderSheetSelector();
+  document.querySelectorAll('.radix-btn').forEach(b => b.classList.toggle('active', b.dataset.radix === state.radixMode));
+  document.querySelectorAll('.kbd-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.kbdTab));
+  kbdDockEl.classList.toggle('collapsed', !state.kbdOpen);
+  document.getElementById('btnToggleKbd').classList.toggle('active', state.kbdOpen);
+  renderKbdBody();
+  recalcAndRender(false);
+})();
+</script>
+</body>
+</html>
